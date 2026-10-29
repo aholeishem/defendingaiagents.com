@@ -181,7 +181,7 @@ EN = {
     ],
 
     "s5": "The curriculum", "s5_h": "From your first attack to incident response.",
-    "s5_p": "22 modules and a capstone, about 266 hours in total. Study at your own pace in English or Hebrew. Each module includes practical work and measurements you can explain. The course is in preparation; join the waitlist for the first releases.",
+    "s5_p": "22 modules and a capstone, about 406 hours in total. Study at your own pace in English or Hebrew. Each module includes practical work and measurements you can explain. The course is in preparation; join the waitlist for the first releases.",
     "parts": [
         ("I", "Foundations", [
         ("00", "Orientation: security decisions under uncertainty"),
@@ -229,7 +229,7 @@ EN = {
     "s7": "Before you join", "s7_h": "Frequently asked questions.",
     "faq": [
         ("Who is this course for?", "Developers, ML and applied AI engineers, data scientists and analysts who connect models to data and tools. It focuses on building and evaluating controls, from a tool call to incident response."),
-        ("Do I need a security background?", "No. You need Python and the basics of statistics or machine learning. Security concepts are taught from the ground up, and a free four-hour preparation module covers web fundamentals."),
+        ("Do I need a security background?", "No. You need Python and the basics of statistics or machine learning. Security concepts are taught from the ground up, and a free preparation module of about eleven hours covers web fundamentals."),
         ("What equipment do I need?", "A laptop with at least 8 GB of memory running macOS, Linux or Windows with WSL 2. No GPU is required. A dedicated module walks you through Docker and lab setup."),
         ("Does it teach a particular security product?", "You build the components with open, general-purpose tools. The lessons explain the choices and name alternatives, so you can understand the approach and adapt it to your own stack."),
         ("What is free, and what is paid?", "All lessons, labs and automated checks will be free. Only the optional final assessment and certificate are paid. You can complete the learning material without paying for assessment."),
@@ -330,7 +330,7 @@ HE = {
     ],
 
     "s5": "תוכנית הלימודים", "s5_h": "מהמתקפה הראשונה ועד טיפול באירוע.",
-    "s5_p": "22 מודולים ופרויקט גמר, כ־266 שעות בסך הכול. לומדים בקצב שלכם, בעברית או באנגלית. בכל מודול מתרגלים בקוד ומפיקים מדידות שתדעו להסביר. הקורס בהכנה; אפשר להצטרף לרשימת ההמתנה לעדכון על פרסום השיעורים הראשונים.",
+    "s5_p": "22 מודולים ופרויקט גמר, כ־406 שעות בסך הכול. לומדים בקצב שלכם, בעברית או באנגלית. בכל מודול מתרגלים בקוד ומפיקים מדידות שתדעו להסביר. הקורס בהכנה; אפשר להצטרף לרשימת ההמתנה לעדכון על פרסום השיעורים הראשונים.",
     "parts": [
         ("I", "יסודות", [
         ("00", "מבוא: החלטות אבטחה בתנאי אי־ודאות"),
@@ -378,7 +378,7 @@ HE = {
     "s7": "לפני שנרשמים", "s7_h": "שאלות נפוצות.",
     "faq": [
         ("למי הקורס מתאים?", "למפתחים, למהנדסי ML ו־AI יישומי, למדעני נתונים ולאנליסטים שמחברים מודלים למידע ולכלים. הדגש הוא על בנייה ובדיקה של מנגנוני הגנה, מהקריאה לכלי ועד הטיפול באירוע."),
-        ("צריך רקע באבטחת מידע?", "לא. צריך להכיר Python ואת יסודות הסטטיסטיקה או למידת המכונה. את מושגי האבטחה לומדים מהיסוד. מודול הכנה חינמי של ארבע שעות מכסה את יסודות הווב."),
+        ("צריך רקע באבטחת מידע?", "לא. צריך להכיר Python ואת יסודות הסטטיסטיקה או למידת המכונה. את מושגי האבטחה לומדים מהיסוד. מודול הכנה חינמי של כ־11 שעות מכסה את יסודות הווב."),
         ("איזה מחשב צריך?", "מחשב נייד עם 8 GB זיכרון לפחות, עם macOS,‏ Linux או Windows עם WSL 2. אין צורך ב־GPU. מודול ייעודי ילווה את התקנת Docker ואת הקמת המעבדה."),
         ("הקורס מלמד מוצר אבטחה מסוים?", "אתם בונים את הרכיבים בכלים פתוחים לשימוש כללי. השיעורים מסבירים את הבחירות ומציגים חלופות, כדי שתוכלו להבין את הגישה ולהתאים אותה לסביבת הפיתוח שלכם."),
         ("מה בחינם ומה בתשלום?", "כל השיעורים, המעבדות והבדיקות האוטומטיות יהיו בחינם. רק ההערכה המסכמת והתעודה יהיו בתשלום, למי שיבחר בכך. אפשר ללמוד את כל החומר בלי לשלם על ההערכה."),
@@ -696,8 +696,8 @@ CATALOG = {
         "catalog_intro": "Two separate courses: one on building agents, one on securing them. Explore their goals and syllabuses, and sign up for release updates.",
         "team_note": "Want to learn with your team now?", "team_p": "The workshops are available to book and do not require either course.",
         "course_cards": [
-            ("building", "Engineering", "Building AI Agents", "Understand the model, build the agent loop and evaluate how well your agent performs. From the foundations to deployment.", ["13 modules · about 101 hours", "Local models · practical measurements"], "building/"),
-            ("defending", "Security", "Defending AI Agents", "Find the attacks, build the defences and check that legitimate work still succeeds. From the first attack to incident response.", ["22 modules · about 266 hours", "Free · optional paid assessment", "English and Hebrew"], "course/"),
+            ("building", "Engineering", "Building AI Agents", "Understand the model, build the agent loop and evaluate how well your agent performs. From the foundations to deployment.", ["13 modules · about 206 hours", "Local models · practical measurements"], "building/"),
+            ("defending", "Security", "Defending AI Agents", "Find the attacks, build the defences and check that legitimate work still succeeds. From the first attack to incident response.", ["22 modules · about 406 hours", "Free · optional paid assessment", "English and Hebrew"], "course/"),
         ],
         "compare_h": "The two courses side by side",
         "compare_p": "One agent runs through both: you build it in the first course, then attack and defend it in the second.",
@@ -708,8 +708,8 @@ CATALOG = {
         "compare_cols": ("", "Building AI Agents", "Defending AI Agents", "Both, in order"),
         "compare_rows": [
             ("For", "Data scientists and engineers who build with AI; no experience of building LLM applications needed", "Developers, ML engineers and data practitioners responsible for an agent; no security background needed", "Anyone who will build an agent and answer for it"),
-            ("Before you start", "Working Python and some machine learning", "The same, plus the agent basics: the first course, or the free four-hour on-ramp", "Working Python and some machine learning"),
-            ("Length", "13 modules, about 101 hours", "22 modules and a capstone, about 266 hours", "About 367 hours"),
+            ("Before you start", "Working Python and some machine learning", "The same, plus the agent basics: the first course, or the free on-ramp (about eleven hours)", "Working Python and some machine learning"),
+            ("Length", "13 modules, about 206 hours", "22 modules and a capstone, about 406 hours", "About 612 hours"),
             ("You build", "One agent, grown from a loop to a traced, versioned service: tools, retrieval, MCP, orchestration, evaluation", "A security layer around an agent: detection, enforcement, evaluation, evidence and incident response", "The agent, and then the controls around it"),
             ("At the end you can show", "An agent with a measured success rate and an interval, gated in CI", "A gateway tested against attacks you have not seen, with a reviewed report", "Both"),
             ("Cost", "Free; an optional paid review of your project", "Free; an optional paid exam with review and certificate", "Free; both reviews together cost less"),
@@ -739,8 +739,8 @@ CATALOG = {
         "catalog_intro": "שני קורסים נפרדים: אחד לבניית סוכנים ואחד לאבטחתם. כאן אפשר להכיר את המטרות ואת תוכניות הלימודים ולהירשם לעדכון כשהם ייפתחו.",
         "team_note": "רוצים ללמוד עם הצוות כבר עכשיו?", "team_p": "אפשר לתאם סדנה בלי להמתין לקורסים ובלי ללמוד בהם קודם.",
         "course_cards": [
-            ("building", "פיתוח סוכנים", "בניית סוכני AI", "מבינים איך המודל עובד, בונים את לולאת הסוכן ובודקים את הביצועים שלו. מהיסודות ועד לפריסה לפרודקשן.", ["13 מודולים · כ־101 שעות", "מודלים מקומיים · תרגול ומדידה"], "building/"),
-            ("defending", "אבטחת סוכנים", "הגנה על סוכני AI", "מזהים מתקפות, בונים הגנות ובודקים שהסוכן ממשיך לבצע משימות תקינות. מהמתקפה הראשונה ועד לטיפול באירוע.", ["22 מודולים · כ־266 שעות", "חינם · הערכה בתשלום לבחירה", "בעברית ובאנגלית"], "course/"),
+            ("building", "פיתוח סוכנים", "בניית סוכני AI", "מבינים איך המודל עובד, בונים את לולאת הסוכן ובודקים את הביצועים שלו. מהיסודות ועד לפריסה לפרודקשן.", ["13 מודולים · כ־206 שעות", "מודלים מקומיים · תרגול ומדידה"], "building/"),
+            ("defending", "אבטחת סוכנים", "הגנה על סוכני AI", "מזהים מתקפות, בונים הגנות ובודקים שהסוכן ממשיך לבצע משימות תקינות. מהמתקפה הראשונה ועד לטיפול באירוע.", ["22 מודולים · כ־406 שעות", "חינם · הערכה בתשלום לבחירה", "בעברית ובאנגלית"], "course/"),
         ],
         "compare_h": "שני הקורסים זה לצד זה",
         "compare_p": "סוכן אחד עובר בשני הקורסים: בונים אותו בראשון, ותוקפים ומגינים עליו בשני.",
@@ -751,8 +751,8 @@ CATALOG = {
         "compare_cols": ("", "בניית סוכני AI", "הגנה על סוכני AI", "שניהם, לפי הסדר"),
         "compare_rows": [
             ("למי", "מדעני נתונים ומהנדסים שבונים עם AI; לא נדרש ניסיון בבניית אפליקציות LLM", "מפתחים, מהנדסי ML ואנשי דאטה שאחראים על סוכן; לא נדרש רקע באבטחה", "מי שיבנה סוכן ויהיה אחראי עליו"),
-            ("לפני שמתחילים", "Python ברמת עבודה וקצת למידת מכונה", "אותו דבר, ועוד יסודות הסוכנים: הקורס הראשון, או מבוא חינמי של ארבע שעות", "Python ברמת עבודה וקצת למידת מכונה"),
-            ("היקף", "13 מודולים, כ־101 שעות", "22 מודולים ופרויקט גמר, כ־266 שעות", "כ־367 שעות"),
+            ("לפני שמתחילים", "Python ברמת עבודה וקצת למידת מכונה", "אותו דבר, ועוד יסודות הסוכנים: הקורס הראשון, או מבוא חינמי של כ־11 שעות", "Python ברמת עבודה וקצת למידת מכונה"),
+            ("היקף", "13 מודולים, כ־206 שעות", "22 מודולים ופרויקט גמר, כ־406 שעות", "כ־612 שעות"),
             ("מה בונים", "סוכן אחד, מלולאה ועד שירות עם tracing וגרסאות: כלים, אחזור, MCP, תזמור, הערכה", "שכבת אבטחה סביב סוכן: זיהוי, אכיפה, הערכה, ראיות ותגובה לאירועים", "את הסוכן, ואז את ההגנות סביבו"),
             ("מה מראים בסוף", "סוכן עם שיעור הצלחה מדוד ורווח סמך, עם שער בדיקה ב־CI", "Gateway שנבדק מול מתקפות שלא ראיתם, עם דוח שנבדק", "את שניהם"),
             ("עלות", "חינם; בדיקה בתשלום של הפרויקט, למי שרוצה", "חינם; מבחן בתשלום עם בדיקה ותעודה, למי שרוצה", "חינם; שתי הבדיקות יחד זולות יותר"),
@@ -1310,14 +1310,14 @@ def workshop_page(t, w, prefix, url, mail, other):
 # the course lives in a private repo until launch.
 EN_BC = {
     "title": "Building AI Agents: a course for data scientists and engineers who build with AI",
-    "description": "Learn how an LLM works, then build and evaluate an agent: the agent loop from scratch, retrieval, MCP, orchestration, evaluation, serving and deployment. 13 modules, about 101 hours, with practical measurements using local models on your laptop. In preparation.",
+    "description": "Learn how an LLM works, then build and evaluate an agent: the agent loop from scratch, retrieval, MCP, orchestration, evaluation, serving and deployment. 13 modules, about 206 hours, with practical measurements using local models on your laptop. In preparation.",
     "kicker": "Course · online · in preparation",
     "h1": ["Building", "AI agents"],
     "hero_p": "For data scientists and engineers building with AI. Understand each part of an agent, from the model to production, and learn to evaluate its performance. Start with the basics and work through to current research. Study before or alongside Defending AI Agents.",
-    "readout": [("Modules", "13", ""), ("Hours", "about 101", ""), ("Models", "local", "s"), ("Status", "in preparation", "")],
+    "readout": [("Modules", "13", ""), ("Hours", "about 206", ""), ("Models", "local", "s"), ("Status", "in preparation", "")],
     "cta": "Hear when it opens", "cta2": "What it covers",
     "topics_h": ("01", "What it covers", "Thirteen modules, from the model to production.",
-                 "About 101 hours in total, from the basics to current research."),
+                 "About 206 hours in total, from the basics to current research."),
     "topics": ["LLM mechanics for builders", "Prompting and context engineering", "The agent loop, from scratch",
                "Frameworks and SDKs, and what they hide", "Retrieval and memory", "Protocols: MCP, A2A and tools from OpenAPI",
                "Orchestration and multi-agent systems", "Harnesses: coding, browser and computer-use agents",
@@ -1337,14 +1337,14 @@ EN_BC = {
 
 HE_BC = {
     "title": "בניית סוכני AI: קורס למדעני נתונים ולמהנדסים שעובדים עם AI",
-    "description": "מבינים איך LLM עובד, בונים סוכן ובודקים את הביצועים שלו: לולאת הסוכן מאפס, אחזור מידע, MCP, תזמור, הערכת איכות, הגשת מודלים ופריסה. 13 מודולים, כ־101 שעות, עם תרגול ומדידה באמצעות מודלים מקומיים על המחשב הנייד שלכם. הקורס בהכנה.",
+    "description": "מבינים איך LLM עובד, בונים סוכן ובודקים את הביצועים שלו: לולאת הסוכן מאפס, אחזור מידע, MCP, תזמור, הערכת איכות, הגשת מודלים ופריסה. 13 מודולים, כ־206 שעות, עם תרגול ומדידה באמצעות מודלים מקומיים על המחשב הנייד שלכם. הקורס בהכנה.",
     "kicker": "קורס · מקוון · בהכנה",
     "h1": ["בניית", "סוכני AI"],
     "hero_p": "למדעני נתונים ולמהנדסים שעובדים עם AI. לומדים איך כל חלק בסוכן עובד, מהמודל ועד הפרודקשן, ואיך לבדוק את הביצועים שלו. מתחילים ביסודות ומתקדמים עד למחקר העדכני. אפשר ללמוד לפני הקורס ״הגנה על סוכני AI״ או במקביל אליו.",
-    "readout": [("מודולים", "13", ""), ("שעות", "כ־101", ""), ("מודלים", "מקומיים", "s"), ("סטטוס", "בהכנה", "")],
+    "readout": [("מודולים", "13", ""), ("שעות", "כ־206", ""), ("מודלים", "מקומיים", "s"), ("סטטוס", "בהכנה", "")],
     "cta": "קבלו עדכון כשהקורס ייפתח", "cta2": "מה לומדים",
     "topics_h": ("01", "מה לומדים", "שלושה־עשר מודולים, מהמודל ועד הפרודקשן.",
-                 "כ־101 שעות בסך הכול, מהיסודות ועד המחקר העדכני."),
+                 "כ־206 שעות בסך הכול, מהיסודות ועד המחקר העדכני."),
     "topics": ["איך LLM עובד, למי שבונה איתו", "פרומפטים והנדסת קונטקסט", "לולאת הסוכן, מאפס",
                "פריימוורקים ו־SDKs, ומה הם מסתירים", "אחזור מידע וזיכרון", "פרוטוקולים: MCP,‏ A2A וכלים מתוך OpenAPI",
                "תזמור ומערכות מרובות סוכנים", "סביבות הרצה: סוכני קוד, סוכני דפדפן וסוכנים שמפעילים מחשב",
@@ -1556,25 +1556,25 @@ def lab_page(t, L, w, prefix, url, other):
 # dependency graph) and curriculum/engineering.md (the building course's order and its "Assumed by" column).
 # Keep the three lists below in step with those two files.
 MAP_BUILD = [  # id, hours, English short name, Hebrew short name
-    ("E1", 6, "LLM mechanics", "איך LLM עובד"), ("E2", 7, "Prompting, context", "פרומפט וקונטקסט"),
-    ("E3", 7, "Agent loop", "לולאת הסוכן"), ("E4", 7, "Frameworks", "פריימוורקים"),
-    ("E5", 7, "Retrieval, memory", "אחזור וזיכרון"), ("E6", 7, "Protocols, MCP", "פרוטוקולים, MCP"),
-    ("E7", 8, "Orchestration", "תזמור"), ("E8", 8, "Harnesses", "סביבות הרצה"),
-    ("E9", 10, "Evaluation", "הערכת איכות"), ("E10", 7, "Serving", "הגשת מודלים"),
-    ("E11", 8, "LLMOps", "LLMOps וניטור"), ("E12", 9, "Deployment", "פריסה"), ("E13", 10, "Adapting models", "התאמת מודלים"),
+    ("E1", 13, "LLM mechanics", "איך LLM עובד"), ("E2", 17, "Prompting, context", "פרומפט וקונטקסט"),
+    ("E3", 14, "Agent loop", "לולאת הסוכן"), ("E4", 15, "Frameworks", "פריימוורקים"),
+    ("E5", 17, "Retrieval, memory", "אחזור וזיכרון"), ("E6", 14, "Protocols, MCP", "פרוטוקולים, MCP"),
+    ("E7", 15, "Orchestration", "תזמור"), ("E8", 19, "Harnesses", "סביבות הרצה"),
+    ("E9", 18, "Evaluation", "הערכת איכות"), ("E10", 14, "Serving", "הגשת מודלים"),
+    ("E11", 15, "LLMOps", "LLMOps וניטור"), ("E12", 17, "Deployment", "פריסה"), ("E13", 18, "Adapting models", "התאמת מודלים"),
 ]
 MAP_DEFEND = [  # id, hours, English, Hebrew, column (0 on-ramp, 1-5 parts I-V, 6 capstone)
-    ("P", 4, "On-ramp", "מסלול הכנה", 0),
-    ("M0", 5, "Orientation", "מבוא", 1), ("M1", 12, "Lab", "מעבדה", 1), ("M2", 7, "Fundamentals", "יסודות", 1),
-    ("M3", 17, "Attack surface", "משטח תקיפה", 1),
-    ("M4", 16, "Injection", "הזרקת פרומפט", 2), ("M5", 14, "Poisoning", "הרעלה", 2), ("M6", 11, "Privacy", "פרטיות", 2),
-    ("M7", 10, "Detectors", "גלאים", 3), ("M8", 10, "Evaluation", "הערכה", 3), ("M9", 8, "Red-teaming", "Red teaming", 3),
-    ("M10", 11, "Anomaly", "חריגות", 3),
-    ("M11", 13, "Design", "תכנון גבולות", 4), ("M12", 12, "Identity", "זהות והרשאות", 4), ("M13", 14, "Policy", "מדיניות", 4),
-    ("M14", 12, "Supply chain", "שרשרת אספקה", 4), ("M15", 12, "Data protection", "מידע אישי", 4),
-    ("M16", 11, "Evidence", "ראיות ויומנים", 5), ("M17", 6, "Learning policy", "למידת מדיניות", 5), ("M18", 11, "Incidents", "אירועים", 5),
-    ("M19", 12, "Governance", "רגולציה", 5), ("M20", 8, "Finding agents", "גילוי סוכנים", 5), ("M21", 8, "In-path control", "בקרה בנתיב", 5),
-    ("C", 26, "Capstone", "פרויקט גמר", 6),
+    ("P", 11, "On-ramp", "מסלול הכנה", 0),
+    ("M0", 11, "Orientation", "מבוא", 1), ("M1", 12, "Lab", "מעבדה", 1), ("M2", 14, "Fundamentals", "יסודות", 1),
+    ("M3", 23, "Attack surface", "משטח תקיפה", 1),
+    ("M4", 22, "Injection", "הזרקת פרומפט", 2), ("M5", 18, "Poisoning", "הרעלה", 2), ("M6", 17, "Privacy", "פרטיות", 2),
+    ("M7", 14, "Detectors", "גלאים", 3), ("M8", 18, "Evaluation", "הערכה", 3), ("M9", 15, "Red-teaming", "Red teaming", 3),
+    ("M10", 17, "Anomaly", "חריגות", 3),
+    ("M11", 19, "Design", "תכנון גבולות", 4), ("M12", 17, "Identity", "זהות והרשאות", 4), ("M13", 19, "Policy", "מדיניות", 4),
+    ("M14", 20, "Supply chain", "שרשרת אספקה", 4), ("M15", 20, "Data protection", "מידע אישי", 4),
+    ("M16", 18, "Evidence", "ראיות ויומנים", 5), ("M17", 15, "Learning policy", "למידת מדיניות", 5), ("M18", 15, "Incidents", "אירועים", 5),
+    ("M19", 16, "Governance", "רגולציה", 5), ("M20", 16, "Finding agents", "גילוי סוכנים", 5), ("M21", 15, "In-path control", "בקרה בנתיב", 5),
+    ("C", 35, "Capstone", "פרויקט גמר", 6),
 ]
 # (from, to, firm): firm edges are "take this first", the others "helps".
 MAP_EDGES = [(a, b, True) for a, b in [
@@ -1598,7 +1598,7 @@ EN_MAP = {
     "p": "Thirteen building modules on top, twenty-two security modules and the capstone below. Arrows point from what you take first to what needs it. The dashed lines that cross between the two courses are the building modules each security module assumes.",
     "description": "The two online courses, Building AI Agents and Defending AI Agents, on one map: every module, its hours, what it needs first, and which building modules each security module assumes.",
     "build": "Building AI Agents", "defend": "Defending AI Agents", "h": "h",
-    "build_sum": "13 modules, about 101 hours", "defend_sum": "on-ramp, 22 modules and the capstone, about 270 hours",
+    "build_sum": "13 modules, about 206 hours", "defend_sum": "on-ramp, 22 modules and the capstone, about 417 hours",
     "hint": "Point at a module, or tab to it, to light up what it needs and what needs it.",
     "key": [("firm", "take first"), ("soft", "helps"), ("cross", "assumed by a security module")],
     "list_h": "The map as a list", "needs": "Needs", "needed": "Needed by", "uses": "Assumes", "none": "nothing",
@@ -1611,7 +1611,7 @@ HE_MAP = {
     "p": "למעלה שלושה־עשר מודולים של בניית סוכנים, למטה עשרים ושניים מודולים של אבטחה ופרויקט הגמר. החצים יוצאים ממה שלומדים קודם אל מה שנשען עליו. הקווים המקווקווים שחוצים בין הקורסים מסמנים את מודולי הבנייה שכל מודול אבטחה מניח שכבר למדתם.",
     "description": "שני הקורסים המקוונים, בניית סוכני AI והגנה על סוכני AI, על מפה אחת: כל מודול, השעות שלו, מה צריך ללמוד לפניו, ואילו מודולי בנייה כל מודול אבטחה מניח.",
     "build": "בניית סוכני AI", "defend": "הגנה על סוכני AI", "h": "ש׳",
-    "build_sum": "13 מודולים, כ־101 שעות", "defend_sum": "מסלול הכנה, 22 מודולים ופרויקט גמר, כ־270 שעות",
+    "build_sum": "13 מודולים, כ־206 שעות", "defend_sum": "מסלול הכנה, 22 מודולים ופרויקט גמר, כ־417 שעות",
     "hint": "הצביעו על מודול, או הגיעו אליו במקש Tab, כדי לראות מה הוא צריך ומה נשען עליו.",
     "key": [("firm", "לומדים קודם"), ("soft", "עוזר"), ("cross", "מודול אבטחה מניח אותו")],
     "list_h": "המפה כרשימה", "needs": "צריך", "needed": "נשען עליו", "uses": "מניח", "none": "כלום",
