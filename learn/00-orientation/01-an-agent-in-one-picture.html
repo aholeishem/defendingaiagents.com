@@ -103,11 +103,11 @@
 </tr>
 </tbody>
 </table></div>
-<p>The model sees all of it as one stream of tokens. It has no reliable way to tell an instruction from its principal apart from an instruction that arrived inside an e-mail it was asked to summarise. That is the whole of prompt injection in one sentence. Module 4 adds the details.</p>
+<p>The model sees all of it as one stream of tokens (the word pieces a model reads and writes). It has no reliable way to tell an instruction from its principal apart from an instruction that arrived inside an e-mail it was asked to summarise. That is the whole of prompt injection in one sentence. Module 4 adds the details.</p>
 <h2 id="the-boundary-is-the-tool-call">The boundary is the tool call</h2>
 <p>A model's output does harm when something acts on it. In an agent, what acts on it is almost always a tool call: before that, the output is text. So the main place to enforce security is <strong>outside the model, at the tool call</strong>, where the action is structured, inspectable and stoppable, and in <strong>how the system is built</strong>, which decides what tool calls are possible at all.</p>
 <p>&quot;Almost always&quot; matters. The other thing that acts on model output is whatever <strong>renders</strong> it. If the answer contains an image or a link and the user's client fetches it automatically, that fetch is an outbound request, made by the client, that no tool-call gateway sees. Lesson 2's public case, EchoLeak, sent its data out that way. The control for it is the same idea moved to the screen: strip or allow-list the addresses in model output before anything fetches them. This course builds the tool-call side; keep the rendering side on your list of doors.</p>
-<p>&quot;Train the model to refuse&quot; helps, and the providers do it. It is not a boundary, for the same reason a classifier's training objective is not a guarantee about its worst input. The attacker chooses the input after seeing the defence: the attacker moves second.</p>
+<p>&quot;Train the model to refuse&quot; helps, and the providers do it. It is not a boundary, for the same reason a classifier's training objective is not a guarantee about its worst input. The attacker chooses the input after seeing the defence: the attacker moves second (lesson 7; Module 9, lesson 3).</p>
 <h2 id="check-yourself">Check yourself</h2>
 <ol>
 <li>A support agent reads tickets and can issue refunds up to €50. List every party who can put text in front of its model.</li>

@@ -20,7 +20,7 @@
 <link rel="preload" href="../../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/site.css">
 <script>document.documentElement.classList.remove("no-js")</script>
-<link rel="stylesheet" href="../../assets/course.css"><script src="../../assets/progress.js" defer></script>
+<link rel="stylesheet" href="../../assets/course.css"><script src="../../assets/progress.js" defer></script><script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";const v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();const th=document.documentElement.dataset.theme;const dark=th?th==="dark":matchMedia("(prefers-color-scheme: dark)").matches;mermaid.initialize({startOnLoad:true,theme:"base",fontFamily:"Inter, sans-serif",themeVariables:{darkMode:dark,background:v("--bg"),primaryColor:v("--bg-2"),primaryTextColor:v("--fg"),primaryBorderColor:v("--line-2"),lineColor:v("--dim"),secondaryColor:v("--bg"),tertiaryColor:v("--bg-2"),noteBkgColor:v("--bg-2"),noteTextColor:v("--fg"),noteBorderColor:v("--sig"),actorBkg:v("--bg-2"),actorBorder:v("--line-2"),actorTextColor:v("--fg"),signalColor:v("--fg"),signalTextColor:v("--fg"),clusterBkg:v("--bg"),clusterBorder:v("--line-2"),edgeLabelBackground:v("--bg"),fontSize:"14px"}});</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -134,6 +134,13 @@
 message, usage = from_anthropic_response(resp)                                       # reply in
 </code></pre>
 <p><code>to_anthropic_request</code> lifts the system messages into <code>system</code>, turns each assistant message into a text block followed by <code>tool_use</code> blocks with their arguments parsed, and gathers consecutive <code>tool</code> messages into one user message of <code>tool_result</code> blocks. <code>from_anthropic_response</code> does the reverse and renames the usage fields so that the budget (lesson 6) charges the same way whatever served the call. The Responses adapter is provided, for comparison.</p>
+<figure class="diagram"><pre class="mermaid">flowchart LR
+  L[&quot;loop: Chat Completions history&quot;] --&gt;|to_anthropic_request| A[&quot;Anthropic Messages API&quot;]
+  A --&gt;|from_anthropic_response| L
+  L --&gt;|unchanged| O[&quot;Ollama, vLLM: Chat Completions&quot;]
+  O --&gt;|unchanged| L
+  B[&quot;budget&quot;] -. &quot;reads prompt_tokens, completion_tokens&quot; .-&gt; L
+</pre></figure>
 <p>The check runs these adapters on recorded shapes, not live APIs: the course needs no account. If you have one, send <code>to_anthropic_request</code>'s output to the real endpoint once. Your adapter is right when the reply's <code>tool_use</code> comes back through <code>from_anthropic_response</code> and your loop runs it.</p>
 <h2 id="formats-move">Formats move</h2>
 <p>Wire formats are not stable. OpenAI added Responses beside Chat Completions. In October 2026 Google's function-calling guide for Gemini describes a newer &quot;Interactions&quot; API, while older pages still describe <code>functionCall</code> parts. A course that taught one format as <em>the</em> format would be out of date within a year. The lasting skill is the adapter, with a test of recorded shapes for every format you support, so that you notice when a provider changes one.</p>
@@ -147,7 +154,7 @@ message, usage = from_anthropic_response(resp)                                  
 <ol>
 <li>Two in Chat Completions (one <code>tool</code> message per call) and one in Anthropic Messages: a single user message holding two <code>tool_result</code> blocks.</li>
 <li><code>{}</code>. The empty string is not valid JSON of any type: <code>json.loads(&quot;&quot;)</code> raises. Servers send it to mean &quot;no arguments&quot;, so the adapter must map it to the empty object, which Anthropic's <code>input</code> requires.</li>
-<li>The budget reads <code>prompt_tokens</code> and <code>completion_tokens</code>, finds neither, counts zero for every call, and the token and cost limits never fire. The run is unbounded, with no error. That is why the adapter renames <code>input_tokens</code> and <code>output_tokens</code>, and why the build checks a token budget on recorded usage.</li>
+<li>The budget reads <code>prompt_tokens</code> and <code>completion_tokens</code>, finds neither, counts zero for every call, and the token and cost limits never fire. The run is unbounded, with no error. That is why the adapter renames <code>input_tokens</code> and <code>output_tokens</code>, and why the <code>formats</code> check tests the renamed usage.</li>
 </ol>
 </details>
       <p class="complete-row"><button type="button" class="complete" data-complete aria-pressed="false" hidden>Mark complete</button></p>

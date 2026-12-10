@@ -61,7 +61,7 @@
 <p>★ Predict, then run with PyYAML's <code>safe_load</code>, the type of each item in <code>[no, &quot;no&quot;, 1.0, 1.10, 0x10, ~, null, 010, &quot;010&quot;, 1e3, 1_0, yes, y, off, 2026-10-15]</code>. Which would you have got wrong, and which of them is a YAML 1.1 versus 1.2 difference?</p>
 </li>
 <li>
-<p>★ For each, say whether a bearer token may go there and what to do instead: a <code>?token=</code> query string, a prompt, a <code>Authorization</code> header set by the gateway, a structured log line of the full request, a <code>.env</code> file in the repository.</p>
+<p>★ For each, say whether a bearer token may go there and what to do instead: a <code>?token=</code> query string, a prompt, an <code>Authorization</code> header set by the gateway, a structured log line of the full request, a <code>.env</code> file in the repository.</p>
 </li>
 <li>
 <p>★★ <strong>Rebinding by count.</strong> A resolver answers the allowed name <code>files.acme.example</code> with <code>203.0.113.7</code> on every odd-numbered lookup and <code>10.0.0.5</code> on every even-numbered one. Design A checks the name's address with one lookup, then lets the tool resolve it again. Design B resolves once, checks that address and connects to it. Out of 100 requests, how many reach <code>10.0.0.5</code> under each? Give the sequence for the first four requests of A. What changes if the resolver's answer depends on the <em>time</em> in seconds rather than the count, and the two lookups of design A are 20 ms apart?</p>

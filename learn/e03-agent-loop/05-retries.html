@@ -20,7 +20,7 @@
 <link rel="preload" href="../../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/site.css">
 <script>document.documentElement.classList.remove("no-js")</script>
-<link rel="stylesheet" href="../../assets/course.css"><script src="../../assets/progress.js" defer></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script>addEventListener("DOMContentLoaded",function(){document.querySelectorAll(".math").forEach(function(e){katex.render(e.textContent,e,{displayMode:e.dataset.display==="1",throwOnError:false})})})</script>
+<link rel="stylesheet" href="../../assets/course.css"><script src="../../assets/progress.js" defer></script><script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";const v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();const th=document.documentElement.dataset.theme;const dark=th?th==="dark":matchMedia("(prefers-color-scheme: dark)").matches;mermaid.initialize({startOnLoad:true,theme:"base",fontFamily:"Inter, sans-serif",themeVariables:{darkMode:dark,background:v("--bg"),primaryColor:v("--bg-2"),primaryTextColor:v("--fg"),primaryBorderColor:v("--line-2"),lineColor:v("--dim"),secondaryColor:v("--bg"),tertiaryColor:v("--bg-2"),noteBkgColor:v("--bg-2"),noteTextColor:v("--fg"),noteBorderColor:v("--sig"),actorBkg:v("--bg-2"),actorBorder:v("--line-2"),actorTextColor:v("--fg"),signalColor:v("--fg"),signalTextColor:v("--fg"),clusterBkg:v("--bg"),clusterBorder:v("--line-2"),edgeLabelBackground:v("--bg"),fontSize:"14px"}});</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script>addEventListener("DOMContentLoaded",function(){document.querySelectorAll(".math").forEach(function(e){katex.render(e.textContent,e,{displayMode:e.dataset.display==="1",throwOnError:false})})})</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -50,6 +50,14 @@
         <h1>Retry the server, not the model: errors, backoff and jitter</h1>
       </header>
       <p>Two kinds of failure reach the loop. They go to different places. When a <strong>tool</strong> fails (the file does not exist, the customer ID is wrong), the error goes back to the model as the tool's result, because the model can do something about it. When the <strong>model call</strong> fails (the server timed out, answered 503, or refused with 429), the model never hears of it: the loop waits and asks again. Mixing them up produces either an agent that gives up on a busy server or one that silently retries &quot;file not found&quot; until its budget runs out.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  F{&quot;what failed?&quot;} --&gt;|&quot;a tool call&quot;| R[&quot;error text becomes the tool result&quot;]
+  R --&gt; M[&quot;the model decides what to do&quot;]
+  F --&gt;|&quot;the model call&quot;| C{&quot;classify&quot;}
+  C --&gt;|retry| W[&quot;wait: backoff or Retry-After&quot;]
+  W --&gt; Q[&quot;send the same request again&quot;]
+  C --&gt;|&quot;fail, or attempts used up&quot;| S[&quot;run stops: stop is error&quot;]
+</pre></figure>
 <h2 id="retry-what-may-pass-fail-what-will-not">Retry what may pass, fail what will not</h2>
 <div class="table"><table>
 <thead>

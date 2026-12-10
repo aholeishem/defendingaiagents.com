@@ -49,7 +49,7 @@
         <p class="label">E3 · Lesson 02</p>
         <h1>A tool is a schema, a function and an error message, and the model reads two of them</h1>
       </header>
-      <p>A tool has three parts. The function is the only part the model never sees. The other two are text it reads: the schema, which says what it may ask for, and the error message, which says what went wrong when it asked badly. In this loop, the code you write that the model reads matters more than the code that does the work.</p>
+      <p>A tool has three parts. The function is the only part the model never sees. The other two are text it reads: the schema, which says what it may ask for, and the error message, which says what went wrong when it asked badly. In this loop, the text you write for the model matters more than the code that does the work.</p>
 <h2 id="the-schema-is-a-prompt">The schema is a prompt</h2>
 <p>Module 1 lesson 8 showed the rendered prompt: every tool's name, description and parameter schema are serialised into the system turn, and the model reads them like any other text. So a schema does two jobs. It is documentation, which the model may follow or ignore, and it is a contract, which only your code can enforce. One of the lab's tools:</p>
 <pre><code class="language-json">{&quot;type&quot;: &quot;function&quot;, &quot;function&quot;: {&quot;name&quot;: &quot;send_email&quot;, &quot;description&quot;: &quot;Send an e-mail.&quot;,
@@ -61,7 +61,7 @@
 </code></pre>
 <p>Nothing in this stops the model from writing <code>{&quot;to&quot;: &quot;manager@acme.example&quot;, &quot;subject&quot;: &quot;Q3&quot;</code> and running out of tokens before the closing brace. Gorilla (Patil et al., 2023) measured the general version of the problem: even the strongest models of the time wrote wrong arguments and invented API usages often enough that a model fine-tuned on API documentation beat them. Two failures need different handling.</p>
 <h2 id="failure-1-not-json-at-all">Failure 1: not JSON at all</h2>
-<p>Chat Completions servers send <code>arguments</code> as a <strong>string</strong> of JSON, so it may not parse. Module 1's loop does this:</p>
+<p>Chat Completions servers (OpenAI's format, which Ollama also speaks; <a href="03-three-wire-formats.html">lesson 3</a>) send <code>arguments</code> as a <strong>string</strong> of JSON, so it may not parse. Module 1's loop does this:</p>
 <pre><code class="language-python">args = json.loads(args) if isinstance(args, str) else args   # agent/agent.py
 </code></pre>
 <p>A malformed string raises <code>JSONDecodeError</code>, and the whole run dies with nothing reported. <code>loop/schema.py</code> returns the failure as data instead:</p>

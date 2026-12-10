@@ -93,7 +93,7 @@
 <h2 id="what-a-token-for-an-agent-usually-is">מה בדרך כלל טוקן של סוכן</h2>
 <p>שתי זרימות (flows) מכסות את הקורס הזה:</p>
 <ul>
-<li><strong>Authorization code</strong> (עם PKCE, RFC 7636): אדם מתחבר בשרת ההרשאות ונותן הסכמה; הלקוח מקבל טוקן שפועל <em>בשם האדם הזה</em>. מנגנון ההרשאה של MCP משתמש בזה.</li>
+<li><strong>Authorization code</strong> (עם PKCE, Proof Key for Code Exchange, RFC 7636, שמאפשר ללקוח להוכיח שהקוד שהוא פודה הוא הקוד שהוא ביקש): אדם מתחבר בשרת ההרשאות ונותן הסכמה; הלקוח מקבל טוקן שפועל <em>בשם האדם הזה</em>. מנגנון ההרשאה של MCP (ה־Model Context Protocol, שבו סוכנים קוראים לשרתי כלים) משתמש בזה.</li>
 <li><strong>Client credentials</strong> (RFC 6749, סעיף 4.4): אין אדם. הלקוח מאמת את עצמו בתור עצמו ומקבל טוקן שנושא את שם הלקוח. זה סוכן עם זהות משלו (מודול 12, שיעור 1).</li>
 </ul>
 <h2 id="three-fields-three-limits">שלושה שדות, שלוש מגבלות</h2>

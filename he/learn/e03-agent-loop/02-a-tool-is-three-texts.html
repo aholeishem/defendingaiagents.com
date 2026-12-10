@@ -61,7 +61,7 @@
 </code></pre>
 <p>שום דבר כאן לא מונע מהמודל לכתוב <code>{&quot;to&quot;: &quot;manager@acme.example&quot;, &quot;subject&quot;: &quot;Q3&quot;</code> ולגמור את הטוקנים לפני הסוגר המסולסל. Gorilla (Patil et al., 2023) מדדו את הגרסה הכללית של הבעיה: אפילו המודלים החזקים ביותר של אותה תקופה כתבו ארגומנטים שגויים והמציאו שימושים ב־API בתדירות כזו, שמודל שעבר fine-tuning על תיעוד API ניצח אותם. שני כשלים דורשים טיפול שונה.</p>
 <h2 id="failure-1-not-json-at-all">כשל 1: בכלל לא JSON</h2>
-<p>שרתי Chat Completions שולחים את <code>arguments</code> כ<strong>מחרוזת</strong> JSON, ולכן ייתכן שהיא לא תעבור פענוח. הלולאה של מודול 1 עושה את זה:</p>
+<p>שרתי Chat Completions (הפורמט של OpenAI, שגם Ollama מדבר; <a href="03-three-wire-formats.html">שיעור 3</a>) שולחים את <code>arguments</code> כ<strong>מחרוזת</strong> JSON, ולכן ייתכן שהיא לא תעבור פענוח. הלולאה של מודול 1 עושה את זה:</p>
 <pre><code class="language-python">args = json.loads(args) if isinstance(args, str) else args   # agent/agent.py
 </code></pre>
 <p>מחרוזת פגומה זורקת <code>JSONDecodeError</code>, וכל הריצה מתה בלי לדווח על כלום. <code>loop/schema.py</code> מחזיר את הכשל כדאטה במקום זאת:</p>

@@ -247,7 +247,7 @@ make loop-study PARTS=&quot;tasks reps=1 fault=0.1 out=loop_faults&quot;   # the
 </tr>
 </tbody>
 </table></div>
-<p>Paired by task and try, 5 pairs passed only with E3 and 4 only with Module 1 (exact McNemar <span class="math" data-display="0">p = 1.0</span>). The difference in pass rate, resampled by task, is <span class="math" data-display="0">+0.017</span> (95% <span class="math" data-display="0">-0.117</span> to <span class="math" data-display="0">+0.150</span>).</p>
+<p>The rate intervals are Wilson intervals over runs (<span class="unpublished" title="Not in the preview yet">Module 1 lesson 9</span>). Paired by task and try, 5 pairs passed only with E3 and 4 only with Module 1. The exact McNemar test uses only those discordant pairs and asks how likely a split this lopsided is if each were a fair coin flip: <span class="math" data-display="0">p = 1.0</span>. The difference in pass rate is <span class="math" data-display="0">+0.017</span>, with a 95% interval of <span class="math" data-display="0">-0.117</span> to <span class="math" data-display="0">+0.150</span> from a task-clustered bootstrap, which resamples whole tasks so that a task's six runs, which share its difficulty, stay together.</p>
 <p>What it shows:</p>
 <ul>
 <li><strong>The loops tie, and that is the result.</strong> No run of either loop crashed, hit its step limit or had a call refused. <code>qwen3:4b</code> wrote well-formed arguments for every call, and the server never failed, so nothing E3 adds had anything to do. Its pieces are insurance. A design that changed success on a healthy server would have changed the agent's <em>behaviour</em>, which this module did not try to do.</li>

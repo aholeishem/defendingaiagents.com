@@ -51,14 +51,14 @@
       </header>
       <p>The hardest questions in agent security are statistical, and each has a name you already know.</p>
 <h2 id="1-rare-events">1. Rare events</h2>
-<p>An agent makes 10,000 tool calls. One is an attack. Your detector catches 99% of attacks and flags 1% of harmless calls. When it fires, how often is it right? Write <span class="math" data-display="0">\pi</span> for the base rate (here <span class="math" data-display="0">10^{-4}</span>), TPR for the recall (0.99) and FPR for the false-positive rate (0.01):</p>
+<p>An agent makes 10,000 tool calls. One is an attack. Your detector catches 99% of attacks and flags 1% of harmless calls. When it fires, how often is it right? That share is the <strong>precision</strong>. Write <span class="math" data-display="0">\pi</span> for the base rate, the share of calls that are attacks (here <span class="math" data-display="0">10^{-4}</span>), TPR for the true-positive rate or recall (0.99) and FPR for the false-positive rate (0.01):</p>
 <div class="math" data-display="1">\text{precision} = \frac{\text{TPR}\cdot\pi}{\text{TPR}\cdot\pi + \text{FPR}\cdot(1-\pi)}
 = \frac{0.99 \times 10^{-4}}{0.99 \times 10^{-4} + 0.01 \times 0.9999} \approx 0.98\%</div>
 <p>About 101 alerts, one of them real. The detector is excellent; its alerts are not. Prior shift from a balanced test set to a production base rate is Bayes' theorem, and it is the reason security operations teams have more alerts than people to read them. <strong>Module 7.</strong></p>
 <h2 id="2-operating-points-under-a-budget">2. Operating points under a budget</h2>
-<p>Every threshold spends a false-positive budget, and the budget belongs to an action. Flagging for a dashboard can afford 1%. Holding a call for a person costs minutes of someone's time each. Denying costs a broken workflow. So a detector does not have <em>a</em> threshold; it has one per action, each set from that action's budget, with a confidence bound because you estimated the FPR from a finite sample. That is Neyman-Pearson classification. <strong>Module 7.</strong></p>
+<p>Every threshold spends a false-positive budget, and the budget belongs to an action. Flagging for a dashboard can afford 1%. Holding a call for a person costs minutes of someone's time each. Denying costs a broken workflow. So a detector does not have <em>a</em> threshold; it has one per action, each set from that action's budget, with a confidence bound because you estimated the FPR from a finite sample. That is Neyman-Pearson classification: catch as many attacks as possible subject to a ceiling on the FPR. <strong>Module 7.</strong></p>
 <h2 id="3-distribution-shift">3. Distribution shift</h2>
-<p>A prompt-injection classifier is trained and tested on prose. In production it reads tool arguments: JSON, diffs, SQL, log lines, base64. The population moved; the model did not. Covariate shift, and the reason &quot;98% accuracy on the benchmark&quot; predicts little about your traffic. <strong>Module 8.</strong></p>
+<p>A prompt-injection classifier is trained and tested on prose. In production it reads tool arguments: JSON, diffs, SQL, log lines, base64. The population moved; the model did not. Covariate shift (the inputs' distribution changes while what makes an input an attack does not), and the reason &quot;98% accuracy on the benchmark&quot; predicts little about your traffic. <strong>Module 8.</strong></p>
 <h2 id="4-an-adversary-who-moves-second">4. An adversary who moves second</h2>
 <p>Your test set was fixed before the attacker saw your detector. The attacker's test set is chosen after. Average-case risk on a static benchmark estimates the wrong quantity; what matters is worst-case risk over the inputs an attacker can reach with a given effort, reported as a curve with intervals. <strong>Module 9.</strong></p>
 <h2 id="5-evaluating-a-change-you-have-not-made">5. Evaluating a change you have not made</h2>
@@ -69,7 +69,7 @@
 <ol>
 <li>In the example, what FPR would make half the alerts real, at the same TPR and base rate?</li>
 <li>The same detector is moved from scoring prose to scoring tool arguments, and its FPR rises from 1% to 3%. Which of the five problems is this, and what does it do to the precision in the example?</li>
-<li>Which of the five problems can a red-team report with no benign traffic in it speak to, which can it not, and why?</li>
+<li>Which of the five problems can a red-team report (the results of testers attacking the system) with no benign traffic in it speak to, which can it not, and why?</li>
 </ol>
 <details class="answers"><summary>Answers</summary>
 <ol>

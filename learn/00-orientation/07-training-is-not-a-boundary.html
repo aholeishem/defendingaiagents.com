@@ -51,7 +51,7 @@
       </header>
       <p>&quot;We told the model not to.&quot; &quot;The model was trained to refuse.&quot; These are the most common first answers to agent security, and the most important thing this lesson can do is show why each is worth having and why neither is a boundary.</p>
 <h2 id="there-is-one-stream">There is one stream</h2>
-<p>A chat model receives a sequence of tokens. Roles (system, user, assistant, tool) are marked by delimiter tokens that the serving template inserts. After that, the transformer processes one sequence; nothing in the architecture treats a &quot;system&quot; span as more binding than a &quot;tool&quot; span. Any difference in how the model treats them is <strong>learned</strong>, from training examples, as a statistical regularity.</p>
+<p>A chat model receives a sequence of tokens. Roles (system, user, assistant, tool) are marked by delimiter tokens that the serving template inserts. After that, the transformer (the neural network inside the model) processes one sequence; nothing in the architecture treats a &quot;system&quot; span as more binding than a &quot;tool&quot; span. Any difference in how the model treats them is <strong>learned</strong>, from training examples, as a statistical regularity.</p>
 <figure class="diagram"><pre class="mermaid">flowchart TD
   S[&quot;system: be an ops assistant&quot;] --- U[&quot;user: summarise the report&quot;]
   U --- T[&quot;tool result: file contents,&lt;br/&gt;which includes whatever the author wrote&quot;]
@@ -90,7 +90,7 @@
 </tr>
 </tbody>
 </table></div>
-<p>The CaMeL design (Debenedetti et al., 2025) is the cleanest example: the control flow is extracted from the trusted request alone, so untrusted data &quot;can never impact the program flow&quot;, and capabilities on values stop private data leaving over unauthorised flows. On AgentDojo it solved 77% of tasks with provable security, against 84% for an undefended system. That seven-point gap is the <strong>price of structure</strong>, measured; Module 11 has you measure your own.</p>
+<p>The CaMeL design (Debenedetti et al., 2025) is the cleanest example: the control flow is extracted from the trusted request alone, so untrusted data &quot;can never impact the program flow&quot;, and capabilities on values stop private data leaving over unauthorised flows. On AgentDojo (a benchmark of agent tasks with prompt-injection attacks planted in their tool results) its authors report that it solved 77% of tasks with provable security, against 84% for an undefended system. That seven-point gap is the <strong>price of structure</strong>, measured; Module 11 has you measure your own.</p>
 <h2 id="use-both-in-the-right-order">Use both, in the right order</h2>
 <p>Training and structure are not rivals; they fail differently (Module 2, lesson 7 on correlation). The mistake is to count the first as the second. In this course &quot;the model was trained to refuse&quot; is worth a number, measured on your own attack set, with adaptive attackers, and it is never worth &quot;secure&quot;.</p>
 <h2 id="check-yourself">Check yourself</h2>

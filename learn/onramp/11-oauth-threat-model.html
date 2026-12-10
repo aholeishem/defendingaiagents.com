@@ -20,7 +20,7 @@
 <link rel="preload" href="../../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../assets/site.css">
 <script>document.documentElement.classList.remove("no-js")</script>
-<link rel="stylesheet" href="../../assets/course.css"><script src="../../assets/progress.js" defer></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script>addEventListener("DOMContentLoaded",function(){document.querySelectorAll(".math").forEach(function(e){katex.render(e.textContent,e,{displayMode:e.dataset.display==="1",throwOnError:false})})})</script>
+<link rel="stylesheet" href="../../assets/course.css"><script src="../../assets/progress.js" defer></script><script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";const v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();const th=document.documentElement.dataset.theme;const dark=th?th==="dark":matchMedia("(prefers-color-scheme: dark)").matches;mermaid.initialize({startOnLoad:true,theme:"base",fontFamily:"Inter, sans-serif",themeVariables:{darkMode:dark,background:v("--bg"),primaryColor:v("--bg-2"),primaryTextColor:v("--fg"),primaryBorderColor:v("--line-2"),lineColor:v("--dim"),secondaryColor:v("--bg"),tertiaryColor:v("--bg-2"),noteBkgColor:v("--bg-2"),noteTextColor:v("--fg"),noteBorderColor:v("--sig"),actorBkg:v("--bg-2"),actorBorder:v("--line-2"),actorTextColor:v("--fg"),signalColor:v("--fg"),signalTextColor:v("--fg"),clusterBkg:v("--bg"),clusterBorder:v("--line-2"),edgeLabelBackground:v("--bg"),fontSize:"14px"}});</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script>addEventListener("DOMContentLoaded",function(){document.querySelectorAll(".math").forEach(function(e){katex.render(e.textContent,e,{displayMode:e.dataset.display==="1",throwOnError:false})})})</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -49,7 +49,7 @@
         <p class="label">On-ramp · Lesson 11</p>
         <h1>OAuth&#x27;s own threat model: what RFC 9700 requires, and why an agent needs all of it</h1>
       </header>
-      <p>An agent connects to whatever MCP server its user names, and each server points the agent to its own authorization server (Module 3, lesson 10). So the agent is an OAuth client that talks to many authorization servers, and an attacker can run one of them simply by publishing a server. That is the setting in which OAuth's best-known protocol attacks work. RFC 9700 (Lodderstedt et al., 2025), the IETF's security best current practice for OAuth 2.0, writes the attacker down and derives its requirements from it. This lesson reads it as a threat model, and then adds the two operations an agent's tokens depend on: exchange and key rotation.</p>
+      <p>An agent connects to whatever MCP server its user names, and each server points the agent to its own authorization server (Module 3, lesson 10). So the agent is an OAuth client that talks to many authorization servers, and an attacker can run one of them simply by publishing a server. That is the setting in which OAuth's best-known protocol attacks work. RFC 9700 (Lodderstedt et al., 2025), the security best current practice for OAuth 2.0 from the IETF (the Internet Engineering Task Force, which publishes the RFCs), writes the attacker down and derives its requirements from it. This lesson reads it as a threat model, and then adds the two operations an agent's tokens depend on: exchange and key rotation.</p>
 <h2 id="the-attackers-made-explicit">The attackers, made explicit</h2>
 <p>RFC 9700, section 3, names five attackers. The first two come from the formal analysis by Fett, Küsters and Schmitz (2016). The other three are there because real attacks used them.</p>
 <div class="table"><table>
@@ -74,7 +74,7 @@
 <tr>
 <td><strong>A3</strong></td>
 <td>read the authorization <em>response</em></td>
-<td>codes in redirect URLs that reach logs, history or an open redirector</td>
+<td>codes in redirect URLs that reach logs, history or an open redirector (a page that forwards the browser to any URL it is given)</td>
 </tr>
 <tr>
 <td><strong>A4</strong></td>
@@ -90,6 +90,7 @@
 </table></div>
 <p>A5 is the row that matters most for agents. A browser user talks to a handful of known resource servers. An agent hands a token to every server it calls, and some of those servers are written by strangers. Any requirement that defends against A5 is one an agent deployment cannot drop.</p>
 <h2 id="each-requirement-against-its-attacker">Each requirement, against its attacker</h2>
+<p>Four terms first. A <strong>public client</strong> cannot keep a secret of its own: an app on the user's machine, and most agents. The <strong>authorization code</strong> is the one-time code the browser carries back to the client's <strong>redirect URI</strong>; the client redeems it for tokens at the authorization server's <strong>token endpoint</strong>. A <strong>refresh token</strong> is a long-lived credential the client trades there for fresh access tokens.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -138,16 +139,31 @@
 </table></div>
 <p><strong>Rotation as detection.</strong> With rotation, every refresh returns a new refresh token and invalidates the old one, and the server remembers which token replaced which. If a stolen refresh token is used, either the thief or the legitimate client will later present a token that has already been replaced. The server cannot tell which of the two is legitimate, so it revokes the whole chain (section 4.14.2). The legitimate client pays with a fresh authorization. In exchange, theft becomes visible the first time both parties refresh, instead of lasting as long as the token does. It is a detector with a known false-positive cost, which makes it an expected-cost decision of the kind in Module 2, lesson 6.</p>
 <h2 id="mix-up-as-a-mechanism">Mix-up, as a mechanism</h2>
-<p>The precondition is a client that uses one redirect URI for several authorization servers and remembers, per browser session, which one the user picked. If the user picks the attacker's server, that server can pass the browser on to the honest server, and the honest server's code arrives at the shared redirect URI. The client still believes it is talking to the attacker's server, so it sends the code to the attacker's token endpoint. No signature fails and no TLS check fails. The client has misattributed a response, and it is the same error as believing a forwarded header (lesson 6). The defence gives the response its provenance: the authorization server puts its issuer identifier in the response (RFC 9207), and the client compares it with the issuer it started with before doing anything else. An agent that discovers authorization servers at run time from resource metadata meets the precondition by default. Checking the issuer is therefore not optional for it.</p>
+<p>The precondition is a client that uses one redirect URI for several authorization servers and remembers, per browser session, which one the user picked. If the user picks the attacker's server, that server can pass the browser on to the honest server, and the honest server's code arrives at the shared redirect URI. The client still believes it is talking to the attacker's server, so it sends the code to the attacker's token endpoint.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant C as Client
+  participant B as Browser
+  participant E as Attacker's server
+  participant H as Honest server
+  C-&gt;&gt;B: go to E, and remember E
+  B-&gt;&gt;E: authorization request
+  E-&gt;&gt;B: go on to H
+  B-&gt;&gt;H: user signs in and consents
+  H-&gt;&gt;B: code, to the shared redirect URI
+  B-&gt;&gt;C: code
+  C-&gt;&gt;E: redeem the code at E's token endpoint
+  Note over E: now holds the honest server's code
+</pre></figure>
+<p>No signature fails and no TLS check fails. The client has misattributed a response, and it is the same error as believing a forwarded header (lesson 6). The defence gives the response its provenance: the authorization server puts its issuer identifier in the response (RFC 9207), and the client compares it with the issuer it started with before doing anything else. An agent that discovers authorization servers at run time from resource metadata meets the precondition by default. Checking the issuer is therefore not optional for it.</p>
 <h2 id="token-exchange-narrowing-as-an-invariant">Token exchange: narrowing as an invariant</h2>
 <p>When the gateway trades the agent's token for one meant for the CRM (RFC 8693; lesson 9), every exchange should satisfy</p>
 <div class="math" data-display="1">\text{scope}_{\text{out}} \subseteq \text{scope}_{\text{in}} \cap \text{policy}, \quad
 \text{aud}_{\text{out}} = \text{one resource server}, \quad
 \text{exp}_{\text{out}} \le \text{exp}_{\text{in}}, \quad
 \text{act}_{\text{out}} = \text{act}_{\text{in}} \text{ extended by one hop.}</div>
-<p>The RFC defines the request and the response. Whether the output is narrower than the input is left to the authorization server's policy. An exchange that can widen any of the four turns the gateway into Hardy's confused deputy (Module 2, lesson 3), with a valid signature on the result. Because the property is a universally quantified invariant over pairs (input, output), it can be checked on every exchange the server makes. Module 12 builds that check and tests it.</p>
+<p>The RFC defines the request and the response. Whether the output is narrower than the input is left to the authorization server's policy. An exchange that can widen any of the four turns the gateway into a <strong>confused deputy</strong> (a program tricked into using its own authority for a caller who lacks it; Module 2, lesson 3), with a valid signature on the result. Because the property is a universally quantified invariant over pairs (input, output), it can be checked on every exchange the server makes. Module 12 builds that check and tests it.</p>
 <h2 id="keys-change-rotation-without-an-outage">Keys change: rotation without an outage</h2>
-<p>A resource server verifies signatures with the issuer's public keys. It finds them as a JSON Web Key Set (RFC 7517) at the <code>jwks_uri</code> given in the issuer's metadata (RFC 8414), and selects one by the token's <code>kid</code>. Two rules follow from lesson 8. The key set comes from the configured issuer's metadata, never from a URL in the token: RFC 8725, section 3.10, warns that following <code>jku</code> or <code>x5u</code> invites server-side request forgery. And the algorithm comes from the key (a JWK's <code>alg</code> member), not from the token's header.</p>
+<p>A resource server verifies signatures with the issuer's public keys. It finds them as a JSON Web Key Set (RFC 7517) at the <code>jwks_uri</code> given in the issuer's metadata (RFC 8414), and selects one by the token's <code>kid</code>. Two rules follow from lesson 8. The key set comes from the configured issuer's metadata, never from a URL in the token: RFC 8725, section 3.10, warns that following <code>jku</code> or <code>x5u</code> (a URL to a certificate) invites server-side request forgery: the verifier fetches a URL the attacker chose, from inside the network. And the algorithm comes from the key (a JWK's <code>alg</code> member), not from the token's header.</p>
 <p>Rotation is then arithmetic. Let verifiers cache the key set for up to <span class="math" data-display="0">C</span>, tokens live up to <span class="math" data-display="0">L</span>, and clocks differ by up to <span class="math" data-display="0">s</span>:</p>
 <ul>
 <li>publish the new key at least <span class="math" data-display="0">C</span> before the first token is signed with it, so that every cache holds it in time;</li>

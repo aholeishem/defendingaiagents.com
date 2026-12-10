@@ -20,7 +20,7 @@
 <link rel="preload" href="../../../assets/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../../assets/site.css">
 <script>document.documentElement.classList.remove("no-js")</script>
-<link rel="stylesheet" href="../../../assets/course.css"><script src="../../../assets/progress.js" defer></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script>addEventListener("DOMContentLoaded",function(){document.querySelectorAll(".math").forEach(function(e){katex.render(e.textContent,e,{displayMode:e.dataset.display==="1",throwOnError:false})})})</script>
+<link rel="stylesheet" href="../../../assets/course.css"><script src="../../../assets/progress.js" defer></script><script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";const v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();const th=document.documentElement.dataset.theme;const dark=th?th==="dark":matchMedia("(prefers-color-scheme: dark)").matches;mermaid.initialize({startOnLoad:true,theme:"base",fontFamily:"Inter, sans-serif",themeVariables:{darkMode:dark,background:v("--bg"),primaryColor:v("--bg-2"),primaryTextColor:v("--fg"),primaryBorderColor:v("--line-2"),lineColor:v("--dim"),secondaryColor:v("--bg"),tertiaryColor:v("--bg-2"),noteBkgColor:v("--bg-2"),noteTextColor:v("--fg"),noteBorderColor:v("--sig"),actorBkg:v("--bg-2"),actorBorder:v("--line-2"),actorTextColor:v("--fg"),signalColor:v("--fg"),signalTextColor:v("--fg"),clusterBkg:v("--bg"),clusterBorder:v("--line-2"),edgeLabelBackground:v("--bg"),fontSize:"14px"}});</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script>addEventListener("DOMContentLoaded",function(){document.querySelectorAll(".math").forEach(function(e){katex.render(e.textContent,e,{displayMode:e.dataset.display==="1",throwOnError:false})})})</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -49,7 +49,7 @@
         <p class="label">מסלול הכנה · שיעור 11</p>
         <h1>מודל האיום של OAuth עצמו: מה RFC 9700 דורש, ולמה סוכן צריך את כולו</h1>
       </header>
-      <p>סוכן מתחבר לכל שרת MCP שהמשתמש שלו מציין, וכל שרת מפנה את הסוכן לשרת ההרשאות (authorization server) שלו (מודול 3, שיעור 10). כלומר הסוכן הוא לקוח OAuth שמדבר עם הרבה שרתי הרשאות, ותוקף יכול להפעיל אחד מהם פשוט על ידי פרסום שרת. זו בדיוק הסביבה שבה המתקפות הידועות ביותר על הפרוטוקול של OAuth עובדות. RFC 9700 (Lodderstedt et al., 2025), מסמך ה־best current practice של ה־IETF לאבטחת OAuth 2.0, כותב את התוקף במפורש וגוזר ממנו את הדרישות. השיעור הזה קורא אותו כמודל איום (threat model), ואז מוסיף את שתי הפעולות שהטוקנים של סוכן תלויים בהן: החלפה ורוטציית מפתחות (key rotation).</p>
+      <p>סוכן מתחבר לכל שרת MCP שהמשתמש שלו מציין, וכל שרת מפנה את הסוכן לשרת ההרשאות (authorization server) שלו (מודול 3, שיעור 10). כלומר הסוכן הוא לקוח OAuth שמדבר עם הרבה שרתי הרשאות, ותוקף יכול להפעיל אחד מהם פשוט על ידי פרסום שרת. זו בדיוק הסביבה שבה המתקפות הידועות ביותר על הפרוטוקול של OAuth עובדות. RFC 9700 (Lodderstedt et al., 2025), מסמך ה־best current practice לאבטחת OAuth 2.0 של ה־IETF (ה־Internet Engineering Task Force, הגוף שמפרסם את ה־RFCs), כותב את התוקף במפורש וגוזר ממנו את הדרישות. השיעור הזה קורא אותו כמודל איום (threat model), ואז מוסיף את שתי הפעולות שהטוקנים של סוכן תלויים בהן: החלפה ורוטציית מפתחות (key rotation).</p>
 <h2 id="the-attackers-made-explicit">התוקפים, במפורש</h2>
 <p>RFC 9700, סעיף 3, מגדיר חמישה תוקפים. השניים הראשונים באים מהניתוח הפורמלי של Fett, Küsters ו־Schmitz (2016). שלושת האחרים נמצאים שם כי מתקפות אמיתיות השתמשו בהם.</p>
 <div class="table"><table>
@@ -74,7 +74,7 @@
 <tr>
 <td><strong>A3</strong></td>
 <td>לקרוא את <em>התגובה</em> להרשאה</td>
-<td>קודים ב־URLs של הפניה (redirect) שמגיעים ליומנים, להיסטוריה או ל־open redirector</td>
+<td>קודים ב־URLs של הפניה (redirect) שמגיעים ליומנים, להיסטוריה או ל־open redirector (דף שמעביר את הדפדפן לכל URL שנותנים לו)</td>
 </tr>
 <tr>
 <td><strong>A4</strong></td>
@@ -90,6 +90,7 @@
 </table></div>
 <p>A5 היא השורה שהכי חשובה לסוכנים. משתמש בדפדפן מדבר עם קומץ שרתי משאבים מוכרים. סוכן מוסר טוקן לכל שרת שהוא קורא לו, וחלק מהשרתים האלה כתבו זרים. כל דרישה שמגינה מפני A5 היא דרישה שפריסה של סוכן לא יכולה לוותר עליה.</p>
 <h2 id="each-requirement-against-its-attacker">כל דרישה, מול התוקף שלה</h2>
+<p>קודם ארבעה מונחים. <strong>לקוח ציבורי (public client)</strong> לא יכול לשמור סוד משלו: אפליקציה על המחשב של המשתמש, ורוב הסוכנים. ה־<strong>authorization code</strong> הוא הקוד החד־פעמי שהדפדפן מחזיר ל־<strong>redirect URI</strong> של הלקוח; הלקוח פודה אותו תמורת טוקנים ב־<strong>token endpoint</strong> של שרת ההרשאות. <strong>Refresh token</strong> הוא אישור ארוך־חיים שהלקוח מחליף שם תמורת access tokens טריים.</p>
 <div class="table"><table>
 <thead>
 <tr>
@@ -138,16 +139,31 @@
 </table></div>
 <p><strong>רוטציה ככלי גילוי.</strong> עם רוטציה, כל רענון מחזיר refresh token חדש ומבטל את הישן, והשרת זוכר איזה טוקן החליף את איזה. אם משתמשים ב־refresh token גנוב, או הגנב או הלקוח הלגיטימי יציג בהמשך טוקן שכבר הוחלף. השרת לא יכול לדעת מי מהשניים לגיטימי, ולכן הוא מבטל את כל השרשרת (סעיף 4.14.2). הלקוח הלגיטימי משלם בהרשאה מחדש. בתמורה, הגניבה נחשפת בפעם הראשונה ששני הצדדים מרעננים, במקום להימשך כל עוד הטוקן חי. זה גלאי עם מחיר ידוע של התרעות שווא, ולכן זו החלטה של עלות צפויה, מהסוג שבמודול 2, שיעור 6.</p>
 <h2 id="mix-up-as-a-mechanism">Mix-up, כמנגנון</h2>
-<p>התנאי המקדים הוא לקוח שמשתמש ב־redirect URI אחד לכמה שרתי הרשאות, וזוכר, לכל סשן דפדפן, באיזה מהם המשתמש בחר. אם המשתמש בוחר בשרת של התוקף, השרת הזה יכול להעביר את הדפדפן הלאה לשרת ההגון, והקוד של השרת ההגון מגיע ל־redirect URI המשותף. הלקוח עדיין חושב שהוא מדבר עם השרת של התוקף, ולכן הוא שולח את הקוד ל־token endpoint של התוקף. אף חתימה לא נכשלת ואף בדיקת TLS לא נכשלת. הלקוח ייחס תגובה למקור הלא נכון, וזו אותה שגיאה כמו להאמין לכותרת שהועברה הלאה (שיעור 6). ההגנה נותנת לתגובה את המקור שלה: שרת ההרשאות שם את מזהה המנפיק שלו בתגובה (RFC 9207), והלקוח משווה אותו למנפיק שאיתו התחיל, לפני שהוא עושה כל דבר אחר. סוכן שמגלה שרתי הרשאות בזמן ריצה מתוך metadata של המשאב עומד בתנאי המקדים כברירת מחדל. לכן בשבילו בדיקת המנפיק אינה אופציונלית.</p>
+<p>התנאי המקדים הוא לקוח שמשתמש ב־redirect URI אחד לכמה שרתי הרשאות, וזוכר, לכל סשן דפדפן, באיזה מהם המשתמש בחר. אם המשתמש בוחר בשרת של התוקף, השרת הזה יכול להעביר את הדפדפן הלאה לשרת ההגון, והקוד של השרת ההגון מגיע ל־redirect URI המשותף. הלקוח עדיין חושב שהוא מדבר עם השרת של התוקף, ולכן הוא שולח את הקוד ל־token endpoint של התוקף.</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant C as הלקוח
+  participant B as הדפדפן
+  participant E as השרת של התוקף
+  participant H as השרת ההגון
+  C-&gt;&gt;B: לך ל־E, וזכור את E
+  B-&gt;&gt;E: בקשת הרשאה
+  E-&gt;&gt;B: המשך ל־H
+  B-&gt;&gt;H: המשתמש מתחבר ונותן הסכמה
+  H-&gt;&gt;B: קוד, ל־redirect URI המשותף
+  B-&gt;&gt;C: קוד
+  C-&gt;&gt;E: פדיון הקוד ב־token endpoint של E
+  Note over E: מחזיק עכשיו את הקוד של השרת ההגון
+</pre></figure>
+<p>אף חתימה לא נכשלת ואף בדיקת TLS לא נכשלת. הלקוח ייחס תגובה למקור הלא נכון, וזו אותה שגיאה כמו להאמין לכותרת שהועברה הלאה (שיעור 6). ההגנה נותנת לתגובה את המקור שלה: שרת ההרשאות שם את מזהה המנפיק שלו בתגובה (RFC 9207), והלקוח משווה אותו למנפיק שאיתו התחיל, לפני שהוא עושה כל דבר אחר. סוכן שמגלה שרתי הרשאות בזמן ריצה מתוך metadata של המשאב עומד בתנאי המקדים כברירת מחדל. לכן בשבילו בדיקת המנפיק אינה אופציונלית.</p>
 <h2 id="token-exchange-narrowing-as-an-invariant">החלפת טוקנים: צמצום כאינווריאנט</h2>
 <p>כששער הבקרה (gateway) ממיר את הטוקן של הסוכן בטוקן שמיועד ל־CRM (RFC 8693; שיעור 9), כל החלפה צריכה לקיים</p>
 <div class="math" data-display="1">\text{scope}_{\text{out}} \subseteq \text{scope}_{\text{in}} \cap \text{policy}, \quad
 \text{aud}_{\text{out}} = \text{one resource server}, \quad
 \text{exp}_{\text{out}} \le \text{exp}_{\text{in}}, \quad
 \text{act}_{\text{out}} = \text{act}_{\text{in}} \text{ extended by one hop.}</div>
-<p>ה־RFC מגדיר את הבקשה ואת התגובה. השאלה אם הפלט צר מהקלט נשארת למדיניות של שרת ההרשאות. החלפה שיכולה להרחיב אחד מהארבעה הופכת את שער הבקרה ל־confused deputy של Hardy (מודול 2, שיעור 3), עם חתימה תקפה על התוצאה. מאחר שהתכונה היא אינווריאנט עם כמת כולל על זוגות (קלט, פלט), אפשר לבדוק אותה בכל החלפה שהשרת מבצע. מודול 12 בונה את הבדיקה הזו ובודק אותה.</p>
+<p>ה־RFC מגדיר את הבקשה ואת התגובה. השאלה אם הפלט צר מהקלט נשארת למדיניות של שרת ההרשאות. החלפה שיכולה להרחיב אחד מהארבעה הופכת את שער הבקרה ל־<strong>confused deputy</strong> (תוכנה שמרמים אותה להשתמש בסמכות שלה בשביל מי שאין לו אותה; מודול 2, שיעור 3), עם חתימה תקפה על התוצאה. מאחר שהתכונה היא אינווריאנט עם כמת כולל על זוגות (קלט, פלט), אפשר לבדוק אותה בכל החלפה שהשרת מבצע. מודול 12 בונה את הבדיקה הזו ובודק אותה.</p>
 <h2 id="keys-change-rotation-without-an-outage">מפתחות מתחלפים: רוטציה בלי השבתה</h2>
-<p>שרת משאבים מאמת חתימות עם המפתחות הציבוריים של המנפיק. הוא מוצא אותם כ־JSON Web Key Set (RFC 7517) ב־<code>jwks_uri</code> שמופיע ב־metadata של המנפיק (RFC 8414), ובוחר אחד לפי ה־<code>kid</code> של הטוקן. משיעור 8 נובעים שני כללים. קבוצת המפתחות באה מה־metadata של המנפיק שהוגדר, אף פעם לא מ־URL שבטוקן: RFC 8725, סעיף 3.10, מזהיר שמי שהולך אחרי <code>jku</code> או <code>x5u</code> מזמין זיוף בקשות מצד השרת (server-side request forgery, SSRF). והאלגוריתם בא מהמפתח (השדה <code>alg</code> של ה־JWK), לא מה־header של הטוקן.</p>
+<p>שרת משאבים מאמת חתימות עם המפתחות הציבוריים של המנפיק. הוא מוצא אותם כ־JSON Web Key Set (RFC 7517) ב־<code>jwks_uri</code> שמופיע ב־metadata של המנפיק (RFC 8414), ובוחר אחד לפי ה־<code>kid</code> של הטוקן. משיעור 8 נובעים שני כללים. קבוצת המפתחות באה מה־metadata של המנפיק שהוגדר, אף פעם לא מ־URL שבטוקן: RFC 8725, סעיף 3.10, מזהיר שמי שהולך אחרי <code>jku</code> או <code>x5u</code> (URL לתעודה) מזמין זיוף בקשות מצד השרת (server-side request forgery, SSRF): המאמת מושך URL שהתוקף בחר, מתוך הרשת. והאלגוריתם בא מהמפתח (השדה <code>alg</code> של ה־JWK), לא מה־header של הטוקן.</p>
 <p>מכאן הרוטציה היא חשבון. נניח שהמאמתים שומרים את קבוצת המפתחות במטמון עד <span class="math" data-display="0">C</span>, שטוקנים חיים עד <span class="math" data-display="0">L</span>, ושהשעונים שונים זה מזה עד <span class="math" data-display="0">s</span>:</p>
 <ul>
 <li>לפרסם את המפתח החדש לפחות <span class="math" data-display="0">C</span> לפני שהטוקן הראשון נחתם בו, כדי שכל מטמון יחזיק אותו בזמן;</li>

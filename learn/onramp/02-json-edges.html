@@ -51,7 +51,7 @@
       </header>
       <p>A policy says &quot;deny any call whose <code>amount</code> exceeds 1,000&quot;. The gateway's JSON parser keeps the first <code>amount</code>; the payments service's keeps the last. The attacker sends <code>{&quot;amount&quot;: 10, &quot;amount&quot;: 1000000}</code> and the gateway reads 10. Nothing is malformed; two correct programs read one text two ways.</p>
 <h2 id="the-grammar-fits-on-a-card">The grammar fits on a card</h2>
-<p>JSON has six value types: object, array, string, number, <code>true</code>/<code>false</code>, <code>null</code> (RFC 8259, 2017). Keys are strings, strings are double-quoted, there are no comments and no trailing commas. That brevity is why it is the agents' language: tool arguments, model replies and MCP messages are JSON.</p>
+<p>JSON has six value types: object, array, string, number, <code>true</code>/<code>false</code>, <code>null</code> (RFC 8259, 2017). Keys are strings, strings are double-quoted, there are no comments and no trailing commas. That brevity is why it is the agents' language: tool arguments, model replies and MCP (Model Context Protocol) messages between an agent and its tool servers are JSON.</p>
 <h2 id="what-the-grammar-leaves-open">What the grammar leaves open</h2>
 <p>RFC 8259 leaves five places to the implementation, and in each two implementations can differ. Python 3 shows the first two, and the float arithmetic behind the second, in four lines:</p>
 <pre><code class="language-python">import json

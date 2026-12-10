@@ -93,7 +93,7 @@
 <h2 id="what-a-token-for-an-agent-usually-is">What a token for an agent usually is</h2>
 <p>Two flows cover this course:</p>
 <ul>
-<li><strong>Authorization code</strong> (with PKCE, RFC 7636): a person signs in at the authorization server and consents; the client gets a token that acts <em>for that person</em>. MCP's authorization uses this.</li>
+<li><strong>Authorization code</strong> (with PKCE, Proof Key for Code Exchange, RFC 7636, which lets the client prove that the code it redeems is the one it asked for): a person signs in at the authorization server and consents; the client gets a token that acts <em>for that person</em>. MCP's authorization (the Model Context Protocol, by which agents call tool servers) uses this.</li>
 <li><strong>Client credentials</strong> (RFC 6749, section 4.4): no person. The client authenticates as itself and gets a token naming the client. This is an agent with an identity of its own (Module 12, lesson 1).</li>
 </ul>
 <h2 id="three-fields-three-limits">Three fields, three limits</h2>

@@ -20,7 +20,7 @@
 <link rel="preload" href="../../../assets/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../../assets/site.css">
 <script>document.documentElement.classList.remove("no-js")</script>
-<link rel="stylesheet" href="../../../assets/course.css"><script src="../../../assets/progress.js" defer></script>
+<link rel="stylesheet" href="../../../assets/course.css"><script src="../../../assets/progress.js" defer></script><script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";const v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();const th=document.documentElement.dataset.theme;const dark=th?th==="dark":matchMedia("(prefers-color-scheme: dark)").matches;mermaid.initialize({startOnLoad:true,theme:"base",fontFamily:"Inter, sans-serif",themeVariables:{darkMode:dark,background:v("--bg"),primaryColor:v("--bg-2"),primaryTextColor:v("--fg"),primaryBorderColor:v("--line-2"),lineColor:v("--dim"),secondaryColor:v("--bg"),tertiaryColor:v("--bg-2"),noteBkgColor:v("--bg-2"),noteTextColor:v("--fg"),noteBorderColor:v("--sig"),actorBkg:v("--bg-2"),actorBorder:v("--line-2"),actorTextColor:v("--fg"),signalColor:v("--fg"),signalTextColor:v("--fg"),clusterBkg:v("--bg"),clusterBorder:v("--line-2"),edgeLabelBackground:v("--bg"),fontSize:"14px"}});</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -134,6 +134,13 @@
 message, usage = from_anthropic_response(resp)                                       # reply in
 </code></pre>
 <p><code>to_anthropic_request</code> מעלה את הודעות המערכת לתוך <code>system</code>, הופך כל הודעת assistant לבלוק טקסט ואחריו בלוקי <code>tool_use</code> עם ארגומנטים מפוענחים, ואוסף הודעות <code>tool</code> רצופות להודעת user אחת של בלוקי <code>tool_result</code>. <code>from_anthropic_response</code> עושה את ההפך, ומשנה את שמות שדות השימוש כך שהתקציב (שיעור 6) יחייב באותה דרך, לא משנה מי הגיש את הקריאה. המתאם ל־Responses מצורף, להשוואה.</p>
+<figure class="diagram"><pre class="mermaid">flowchart RL
+  L[&quot;הלולאה: היסטוריה ב־Chat Completions&quot;] --&gt;|to_anthropic_request| A[&quot;Anthropic Messages API&quot;]
+  A --&gt;|from_anthropic_response| L
+  L --&gt;|&quot;ללא שינוי&quot;| O[&quot;Ollama, vLLM: Chat Completions&quot;]
+  O --&gt;|&quot;ללא שינוי&quot;| L
+  B[&quot;תקציב&quot;] -. &quot;קורא prompt_tokens, completion_tokens&quot; .-&gt; L
+</pre></figure>
 <p>הבדיקה מריצה את המתאמים האלה על צורות מוקלטות, לא על API חיים: הקורס לא דורש חשבון. אם יש לכם חשבון, שלחו פעם אחת את הפלט של <code>to_anthropic_request</code> ל־endpoint האמיתי. המתאם שלכם נכון כשה־<code>tool_use</code> של התשובה חוזר דרך <code>from_anthropic_response</code> והלולאה שלכם מריצה אותו.</p>
 <h2 id="formats-move">פורמטים זזים</h2>
 <p>פורמטים על הקו אינם יציבים. OpenAI הוסיפה את Responses לצד Chat Completions. באוקטובר 2026 המדריך של Google ל־function calling ב־Gemini מתאר API חדש יותר בשם &quot;Interactions&quot;, בעוד שדפים ישנים יותר עדיין מתארים חלקי <code>functionCall</code>. קורס שהיה מלמד פורמט אחד בתור <em>ה</em>פורמט היה מתיישן תוך שנה. המיומנות שנשארת היא המתאם, עם בדיקה של צורות מוקלטות לכל פורמט שאתם תומכים בו, כדי שתשימו לב כשספק משנה אחד מהם.</p>
@@ -147,7 +154,7 @@ message, usage = from_anthropic_response(resp)                                  
 <ol>
 <li>שתיים ב־Chat Completions (הודעת <code>tool</code> אחת לכל קריאה), ואחת ב־Anthropic Messages: הודעת user יחידה שמחזיקה שני בלוקי <code>tool_result</code>.</li>
 <li><code>{}</code>. המחרוזת הריקה אינה JSON תקין מאף טיפוס: <code>json.loads(&quot;&quot;)</code> זורק שגיאה. שרתים שולחים אותה במשמעות «אין ארגומנטים», ולכן המתאם חייב למפות אותה לאובייקט הריק, ש־<code>input</code> של Anthropic דורש.</li>
-<li>התקציב קורא את <code>prompt_tokens</code> ואת <code>completion_tokens</code>, לא מוצא אף אחד מהם, סופר אפס לכל קריאה, ומגבלות הטוקנים והעלות אף פעם לא נכנסות לפעולה. הריצה בלי גבול, ובלי שום שגיאה. זו הסיבה שהמתאם משנה את השמות של <code>input_tokens</code> ו־<code>output_tokens</code>, ושהבנייה בודקת תקציב טוקנים על שימוש מוקלט.</li>
+<li>התקציב קורא את <code>prompt_tokens</code> ואת <code>completion_tokens</code>, לא מוצא אף אחד מהם, סופר אפס לכל קריאה, ומגבלות הטוקנים והעלות אף פעם לא נכנסות לפעולה. הריצה בלי גבול, ובלי שום שגיאה. זו הסיבה שהמתאם משנה את השמות של <code>input_tokens</code> ו־<code>output_tokens</code>, ושהבדיקה <code>formats</code> בודקת את שדות השימוש אחרי שינוי השם.</li>
 </ol>
 </details>
       <p class="complete-row"><button type="button" class="complete" data-complete aria-pressed="false" hidden>סימון כהושלם</button></p>

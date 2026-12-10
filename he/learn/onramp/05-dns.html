@@ -20,7 +20,7 @@
 <link rel="preload" href="../../../assets/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../../assets/site.css">
 <script>document.documentElement.classList.remove("no-js")</script>
-<link rel="stylesheet" href="../../../assets/course.css"><script src="../../../assets/progress.js" defer></script>
+<link rel="stylesheet" href="../../../assets/course.css"><script src="../../../assets/progress.js" defer></script><script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";const v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();const th=document.documentElement.dataset.theme;const dark=th?th==="dark":matchMedia("(prefers-color-scheme: dark)").matches;mermaid.initialize({startOnLoad:true,theme:"base",fontFamily:"Inter, sans-serif",themeVariables:{darkMode:dark,background:v("--bg"),primaryColor:v("--bg-2"),primaryTextColor:v("--fg"),primaryBorderColor:v("--line-2"),lineColor:v("--dim"),secondaryColor:v("--bg"),tertiaryColor:v("--bg-2"),noteBkgColor:v("--bg-2"),noteTextColor:v("--fg"),noteBorderColor:v("--sig"),actorBkg:v("--bg-2"),actorBorder:v("--line-2"),actorTextColor:v("--fg"),signalColor:v("--fg"),signalTextColor:v("--fg"),clusterBkg:v("--bg"),clusterBorder:v("--line-2"),edgeLabelBackground:v("--bg"),fontSize:"14px"}});</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -86,19 +86,32 @@ print(socket.getaddrinfo(&quot;localhost&quot;, 80, proto=socket.IPPROTO_TCP)[:2
 <p>שם אחד, שתי כתובות, אחת מהן IPv6. בדיקה שמסתכלת רק על כתובת ה־IPv4 בדקה חצי מהעניין.</p>
 <h2 id="three-consequences-for-a-control">שלוש השלכות על בקרה</h2>
 <ol>
-<li><strong>בודקים שם, מתחברים לכתובת.</strong> שני השלבים הם שתי שאילתות נפרדות, והתשובה יכולה להשתנות ביניהן (<strong>DNS rebinding</strong>: רשומה עם TTL של כמה שניות, שעונה לבדיקה בכתובת הציבורית המותרת ולחיבור בכתובת פנימית). התכנון התקין היחיד מתרגם פעם אחת, בודק את הכתובת, ומתחבר <em>לכתובת הזו</em>, כשהשם עובר בכותרת <code>Host</code> וב־server name של TLS. מודול 12 שיעור 7 בונה בדיוק את זה.</li>
+<li><strong>בודקים שם, מתחברים לכתובת.</strong> שני השלבים הם שתי שאילתות נפרדות, והתשובה יכולה להשתנות ביניהן (<strong>DNS rebinding</strong>: רשומה עם TTL של כמה שניות, שעונה לבדיקה בכתובת הציבורית המותרת ולחיבור בכתובת פנימית). התכנון התקין היחיד מתרגם פעם אחת, בודק את הכתובת, ומתחבר <em>לכתובת הזו</em>, כשהשם עובר בכותרת <code>Host</code> וב־server name של TLS (שיעור 7). מודול 12 שיעור 7 בונה בדיוק את זה.</li>
 <li><strong>חשוב מאיפה השם הגיע.</strong> שרשרת CNAME יכולה להוביל משם מותר לשם שהבעלים שלו לא שולט בו. להכניס שם ל־allow-list זה לסמוך על כל מי שיכול לערוך את ה־zone שלו ואת כל zone שהוא מפנה אליו בכינוי.</li>
-<li><strong>טווחי כתובות מיוחדים הם מיוחדים.</strong> Loopback (<code>127.0.0.0/8</code>, <code>::1</code>), פרטיים (<code>10/8</code>, <code>172.16/12</code>, <code>192.168/16</code>), link-local (<code>169.254/16</code>) וכתובת ה־metadata של הענן הם אף פעם לא יעד לגיטימי לסוכן שמדבר עם העולם החיצון.</li>
+<li><strong>טווחי כתובות מיוחדים הם מיוחדים.</strong> Loopback (<code>127.0.0.0/8</code>, <code>::1</code>), פרטיים (<code>10/8</code>, <code>172.16/12</code>, <code>192.168/16</code>), link-local (<code>169.254/16</code>) וכתובת ה־metadata של הענן (<code>169.254.169.254</code> אצל ספקי הענן הגדולים, בתוך טווח ה־link-local) הם אף פעם לא יעד לגיטימי לסוכן שמדבר עם העולם החיצון.</li>
 </ol>
+<p>ההשלכה הראשונה, כפי שהמקרה הפותח שיחק אותה:</p>
+<figure class="diagram"><pre class="mermaid">sequenceDiagram
+  participant G as שער הבקרה
+  participant D as DNS
+  participant T as שירות הכלי
+  G-&gt;&gt;D: files.acme.example?
+  D--&gt;&gt;G: 203.0.113.7, TTL 1
+  Note over G: ברשימת ההיתר, עובר
+  T-&gt;&gt;D: files.acme.example?
+  D--&gt;&gt;T: 10.0.0.5
+  Note over T: מתחבר למארח פנימי
+</pre></figure>
+<p>בתכנון התקין שער הבקרה מוסר לכלי את <code>203.0.113.7</code> עצמה, והשאילתה השנייה לא קורית בכלל.</p>
 <h2 id="reading-an-address-as-a-number">לקרוא כתובת כמספר</h2>
-<p><code>http://2130706433/</code> ו־<code>http://0x7f.1/</code> שניהם אומרים <code>127.0.0.1</code> לרוב מפענחי ה־URL ול־<code>inet_aton</code>, ואף אחד מהם לא נראה כמו IP. הכלל משיעור 1 חל: השוו את מה שתתחברו אליו, בצורה קנונית אחת, כפי שהפיק המפענח שיתחבר.</p>
+<p><code>http://2130706433/</code> ו־<code>http://0x7f.1/</code> שניהם אומרים <code>127.0.0.1</code> לרוב מפענחי ה־URL ול־<code>inet_aton</code>, ואף אחד מהם לא נראה כמו IP. הכלל משיעור 2 חל: השוו את מה שתתחברו אליו, בצורה קנונית אחת, כפי שהפיק המפענח שיתחבר.</p>
 <h2 id="expert-caches-split-horizons-and-what-you-cannot-see">מומחה: מטמונים, split horizon ומה שאי אפשר לראות</h2>
-<p>Resolvers שומרים במטמון (ו־stub resolver בקונטיינר שלכם שומר שוב), כך ש־TTL של 30 שניות הוא חסם עליון על כמה זמן <em>ה־resolver הזה</em> שומר תשובה, לא על כמה זמן התהליך שלכם שומר אותה: מאגר חיבורים (connection pool) יכול להחזיק כתובת שעות. DNS עם <strong>split horizon</strong> נותן ללקוחות מבפנים ומבחוץ תשובות שונות לאותו שם, כך שלשאלה «לאן השם הזה מתורגם?» אין תשובה אחת בלי לומר <em>מאיפה</em>. DNS over HTTPS (RFC 8484) מעביר את השאילתה לחיבור HTTPS אל resolver שהאפליקציה בוחרת, וכך מוציא אותה משדה הראייה של הרשת ומחוץ לכללי התעבורה היוצאת (egress) שלה.</p>
+<p>Resolvers שומרים במטמון (וה־<strong>stub resolver</strong>, הלקוח הקטן במערכת ההפעלה או בקונטיינר שמעביר את השאילתות הלאה, שומר שוב), כך ש־TTL של 30 שניות הוא חסם עליון על כמה זמן <em>ה־resolver הזה</em> שומר תשובה, לא על כמה זמן התהליך שלכם שומר אותה: מאגר חיבורים (connection pool) יכול להחזיק כתובת שעות. DNS עם <strong>split horizon</strong> נותן ללקוחות מבפנים ומבחוץ תשובות שונות לאותו שם, כך שלשאלה «לאן השם הזה מתורגם?» אין תשובה אחת בלי לומר <em>מאיפה</em>. DNS over HTTPS (RFC 8484) מעביר את השאילתה לחיבור HTTPS אל resolver שהאפליקציה בוחרת, וכך מוציא אותה משדה הראייה של הרשת ומחוץ לכללי התעבורה היוצאת (egress) שלה.</p>
 <h2 id="check-yourself">בדקו את עצמכם</h2>
 <ol>
 <li>ל־<code>files.acme.example</code> יש שתי רשומות, <code>A 203.0.113.7</code> ו־<code>AAAA ::1</code>. שער בקרה מתרגם את השם, בודק רק את כתובת ה־IPv4 שלו ואז נותן לספריית ה־HTTP להתחבר לשם. לאן החיבור יכול ללכת, ומה שער הבקרה צריך לעשות במקום?</li>
 <li>למה אפשר לעקוף «חסימת כתובות פרטיות» בשער הבקרה בעזרת שם תחת דומיין מותר?</li>
-<li>מה TTL של 0 עושה בשביל הגרסה של התוקף למתקפה, ומה הוא עושה בשביל מפעיל לגיטימי שרוצה להעביר שירות?</li>
+<li>מה TTL של 0 עושה בשביל תוקף שמנסה DNS rebinding, ומה הוא עושה בשביל מפעיל לגיטימי שרוצה להעביר שירות?</li>
 </ol>
 <details class="answers"><summary>תשובות</summary>
 <ol>

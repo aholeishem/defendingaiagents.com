@@ -88,7 +88,7 @@
 <h2 id="where-agents-add-pairs">Where agents add pairs</h2>
 <p>An agent stack has more parsers in series than a web stack:</p>
 <ul>
-<li>the harness extracts a tool call from the model's text (Module 1, lesson 8): a parser of output that an attacker can influence;</li>
+<li>the harness (the code around the model that runs the agent loop and its tools) extracts a tool call from the model's text (Module 1, lesson 8): a parser of output that an attacker can influence;</li>
 <li>the gateway parses the call's JSON arguments, and the tool server parses them again;</li>
 <li>an argument that is itself a URL, a path or a shell command is parsed a third time by the tool, often by a library the gateway has never seen.</li>
 </ul>

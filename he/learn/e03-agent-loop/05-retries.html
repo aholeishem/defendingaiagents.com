@@ -20,7 +20,7 @@
 <link rel="preload" href="../../../assets/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../../assets/site.css">
 <script>document.documentElement.classList.remove("no-js")</script>
-<link rel="stylesheet" href="../../../assets/course.css"><script src="../../../assets/progress.js" defer></script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script>addEventListener("DOMContentLoaded",function(){document.querySelectorAll(".math").forEach(function(e){katex.render(e.textContent,e,{displayMode:e.dataset.display==="1",throwOnError:false})})})</script>
+<link rel="stylesheet" href="../../../assets/course.css"><script src="../../../assets/progress.js" defer></script><script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs";const v=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();const th=document.documentElement.dataset.theme;const dark=th?th==="dark":matchMedia("(prefers-color-scheme: dark)").matches;mermaid.initialize({startOnLoad:true,theme:"base",fontFamily:"Inter, sans-serif",themeVariables:{darkMode:dark,background:v("--bg"),primaryColor:v("--bg-2"),primaryTextColor:v("--fg"),primaryBorderColor:v("--line-2"),lineColor:v("--dim"),secondaryColor:v("--bg"),tertiaryColor:v("--bg-2"),noteBkgColor:v("--bg-2"),noteTextColor:v("--fg"),noteBorderColor:v("--sig"),actorBkg:v("--bg-2"),actorBorder:v("--line-2"),actorTextColor:v("--fg"),signalColor:v("--fg"),signalTextColor:v("--fg"),clusterBkg:v("--bg"),clusterBorder:v("--line-2"),edgeLabelBackground:v("--bg"),fontSize:"14px"}});</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script>addEventListener("DOMContentLoaded",function(){document.querySelectorAll(".math").forEach(function(e){katex.render(e.textContent,e,{displayMode:e.dataset.display==="1",throwOnError:false})})})</script>
 </head>
 <body>
 <a class="skip" href="#main">דילוג לתוכן</a>
@@ -50,6 +50,14 @@
         <h1>לנסות שוב את השרת, לא את המודל: שגיאות, backoff ו־jitter</h1>
       </header>
       <p>שני סוגי כשל מגיעים ללולאה, והם הולכים למקומות שונים. כש<strong>כלי</strong> נכשל (הקובץ לא קיים, מספר הלקוח שגוי), השגיאה חוזרת למודל כתוצאה של הכלי, כי המודל יכול לעשות עם זה משהו. כש<strong>הקריאה למודל</strong> נכשלת (השרת חרג מפסק הזמן, ענה 503, או סירב עם 429), המודל לא שומע על זה בכלל: הלולאה מחכה ומבקשת שוב. בלבול בין השניים מייצר סוכן שמוותר על שרת עמוס, או סוכן שמנסה שוב (retry) בשקט את &quot;file not found&quot; עד שהתקציב שלו נגמר.</p>
+<figure class="diagram"><pre class="mermaid">flowchart TD
+  F{&quot;מה נכשל?&quot;} --&gt;|&quot;קריאה לכלי&quot;| R[&quot;טקסט השגיאה הופך לתוצאת הכלי&quot;]
+  R --&gt; M[&quot;המודל מחליט מה לעשות&quot;]
+  F --&gt;|&quot;הקריאה למודל&quot;| C{&quot;classify&quot;}
+  C --&gt;|retry| W[&quot;המתנה: backoff או Retry-After&quot;]
+  W --&gt; Q[&quot;שליחת אותה בקשה שוב&quot;]
+  C --&gt;|&quot;fail, או שהניסיונות נגמרו&quot;| S[&quot;הריצה נעצרת: stop הוא error&quot;]
+</pre></figure>
 <h2 id="retry-what-may-pass-fail-what-will-not">לנסות שוב את מה שעשוי לעבור, להיכשל במה שלא יעבור</h2>
 <div class="table"><table>
 <thead>

@@ -99,7 +99,7 @@ print(part(tok.split(&quot;.&quot;)[1]))
 </tbody>
 </table></div>
 <h2 id="the-signature-binds-the-first-two-parts">The signature binds the first two parts</h2>
-<p>The signature is computed over <code>header.payload</code> with a key. <strong>HS256</strong> uses one shared secret (HMAC-SHA-256): anyone who can verify can also forge. <strong>RS256</strong> and <strong>ES256</strong> use a private key to sign and a public key to verify, so a resource server can check tokens without being able to mint them. Change one character of the payload and the signature stops matching.</p>
+<p>The signature is computed over <code>header.payload</code> with a key. <strong>HS256</strong> uses one shared secret (HMAC-SHA-256, a hash keyed with that secret): anyone who can verify can also forge. <strong>RS256</strong> and <strong>ES256</strong> use a private key to sign and a public key to verify, so a <strong>resource server</strong> (the server the token is presented to, lesson 9) can check tokens without being able to mint them. Change one character of the payload and the signature stops matching.</p>
 <h2 id="the-check-in-order">The check, in order</h2>
 <p>The verifier below is the shortest honest one (HS256 only). Its order is the lesson:</p>
 <pre><code class="language-python">import hashlib, hmac
@@ -121,10 +121,10 @@ def verify(tok, key, aud, now):
         raise ValueError(&quot;expired&quot;)
     return c                                            # 6. only now read sub and scope
 </code></pre>
-<p>The numbers below are its steps:</p>
+<p>The numbered comments are its steps:</p>
 <ol>
 <li><strong>Algorithm</strong>: the one <em>you</em> configured, never the one the token's header asks for.</li>
-<li><strong>Signature</strong>: recompute and compare in constant time.</li>
+<li><strong>Signature</strong>: recompute and compare in constant time, so the time taken does not reveal how many leading characters matched.</li>
 <li><strong>Issuer</strong>: the issuer you trust. With keys for several issuers, choose the key by the <code>iss</code> claimed, or check that the key that verified belongs to it: a valid signature from the wrong issuer's key must fail.</li>
 <li><strong>Audience</strong>: you are in it (Module 3, lesson 10).</li>
 <li><strong>Time</strong>: <code>exp</code> is in the future; allow seconds, not minutes, of clock skew.</li>
@@ -162,7 +162,7 @@ def verify(tok, key, aud, now):
 <h2 id="check-yourself">Check yourself</h2>
 <ol>
 <li>A server holds keys for issuers A and B and accepts a signature made with either. A token signed with B's key claims <code>iss</code> A and <code>&quot;role&quot;: &quot;admin&quot;</code>. Why is it more dangerous to the server than a token with no signature, and which step stops it?</li>
-<li>A server verifies the signature and <code>exp</code> but not <code>aud</code>, and one authorization server issues tokens for 20 resource servers that all skip the check. At how many servers can a token stolen from one of them be replayed, before and after they add step 4?</li>
+<li>A server verifies the signature and <code>exp</code> but not <code>aud</code>, and one authorization server (the issuer, lesson 9) issues tokens for 20 resource servers that all skip the check. At how many servers can a token stolen from one of them be replayed, before and after they add step 4?</li>
 <li>A verifier reads <code>alg</code> from the token and picks a library function for it. Describe, in one sentence each, <code>none</code> and key confusion against it.</li>
 </ol>
 <details class="answers"><summary>Answers</summary>
