@@ -186,10 +186,41 @@
 <p>כל ערך תיאורטי נמצא בתוך רווח הסמך שלו. על המודל החי קורה אותו הדבר (הבנייה): עם שיעור כשל של 10% שהוזרק לכל קריאה למודל, 5 מתוך 20 ריצות של מודול 1 קרסו על ה־503 הראשון שלהן, המספר ש־<span class="math" data-display="0">1 - 0.9^{2.7}</span> חוזה לריצות של 2.7 קריאות, ואף ריצה של E3 לא קרסה. שני ניסיונות חוזרים לוקחים שרת לא יציב מ־77% לכמעט ודאות, במחיר של כ־0.7 קריאות נוספות לריצה. הלולאה של מודול 1 היא השורה של <span class="math" data-display="0">k = 1</span>: ב־<span class="math" data-display="0">p = 0.2</span> היא מסיימת ריצה אחת מכל שלוש. כשלים אמיתיים אינם בלתי תלויים (שרת שנפל נשאר למטה לזמן מה), אז התייחסו לנוסחה כמקרה הטוב ביותר, ולעמודת רווח הסמך כמחיר של להאמין לה.</p>
 <h2 id="how-long-to-wait-exponential-backoff-with-full-jitter">כמה לחכות: השהיה מתגברת (backoff) עם jitter מלא</h2>
 <p>ניסיון חוזר מיידי פוגע בשרת מתקשה ברגע שבו הוא הכי פחות מסוגל להתמודד. ההמתנה הסטנדרטית מוכפלת בכל ניסיון, עד תקרה. הטעות הסטנדרטית היא לעשות אותה מדויקת. כשאלף סוכנים נכשלים באותו רגע (פריסה, גמגום ברשת), backoff מדויק גורם להם לנסות שוב בדיוק אחרי 0.5 s, אחר כך 1 s, אחר כך 2 s: העדר נשאר עדר. <strong>jitter מלא (full jitter)</strong> מגריל כל המתנה באופן אחיד מתוך <span class="math" data-display="0">[0, \min(\text{cap}, \text{base} \cdot 2^n)]</span> (Brooker, 2015):</p>
-<pre><code class="language-python">def backoff(attempt, base=0.5, cap=8.0, rng=None):
-    rng = rng or random
-    return rng.uniform(0.0, min(cap, base * 2 ** attempt))
-</code></pre>
+<p>כאן <span class="math" data-display="0">n</span> סופר ניסיונות חוזרים מ־0. <code>backoff</code> ב־<code>loop/retry.py</code>, שאתם כותבים, מחזירה הגרלה אחת כזו. דוגמה מחושבת עם ברירות המחדל של ערכת הקורס, base של 0.5 s ותקרה של 8 s, והגרלה אחת עם seed קבוע לכל ניסיון חוזר:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>ניסיון חוזר <span class="math" data-display="0">n</span></th>
+<th style="text-align:right">0</th>
+<th style="text-align:right">1</th>
+<th style="text-align:right">2</th>
+<th style="text-align:right">3</th>
+<th style="text-align:right">4</th>
+<th style="text-align:right">5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>חלון, <span class="math" data-display="0">\min(8, 0.5 \cdot 2^n)</span> s</td>
+<td style="text-align:right">0.5</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>הגרלה אחת, s</td>
+<td style="text-align:right">0.16</td>
+<td style="text-align:right">0.15</td>
+<td style="text-align:right">1.30</td>
+<td style="text-align:right">0.29</td>
+<td style="text-align:right">4.29</td>
+<td style="text-align:right">2.93</td>
+</tr>
+</tbody>
+</table></div>
+<p>הגרלה יכולה לצאת קצרה מזו שלפניה (ניסיונות חוזרים 1 ו־3): רק החלון גדל. מניסיון חוזר 4 והלאה, התקרה עוצרת אותו על 8 s.</p>
 <p>העדר של המחקר: 1,000 לקוחות נכשלים ב־<span class="math" data-display="0">t = 0</span> וכל אחד מנסה שוב ארבע פעמים; העומס נספר בדליים של 100 ms.</p>
 <div class="table"><table>
 <thead>

@@ -58,7 +58,7 @@
 </ul>
 <h2 id="2-the-package-that-did-not-exist">2. The package that did not exist</h2>
 <p>A coding agent is asked to add PDF parsing. The model suggests a plausible package name that no one had published, until someone did. The agent runs <code>pip install</code>, and the package's install script runs with the developer's credentials.</p>
-<p>Models do this a lot: across 16 code models, about 20% of recommended packages did not exist, and many hallucinated names repeated across runs, which makes them worth registering (Spracklen et al., 2025). Registering a name a model is likely to invent is called <em>slopsquatting</em>, after typosquatting, the older trick of registering misspellings of popular names.</p>
+<p>Models do this a lot: across 16 code models, about 20% of recommended packages did not exist, and many hallucinated names repeated across runs, which makes them worth registering (Spracklen et al., 2024). Registering a name a model is likely to invent is called <em>slopsquatting</em>, after typosquatting, the older trick of registering misspellings of popular names.</p>
 <ul>
 <li><strong>Writer of the steering text:</strong> nobody, at first. The model invented the name; the attacker only had to predict it.</li>
 <li><strong>Harmful call:</strong> a shell call that installs and runs third-party code.</li>

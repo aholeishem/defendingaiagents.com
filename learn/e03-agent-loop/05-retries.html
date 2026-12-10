@@ -186,10 +186,41 @@
 <p>Every theoretical value lies inside its interval. On the live model the same thing happens (the build): with a 10% failure rate injected into every model call, 5 of 20 Module 1 runs crashed on their first 503, the number <span class="math" data-display="0">1 - 0.9^{2.7}</span> predicts for runs of 2.7 calls, and no E3 run did. Two retries take a flaky server from 77% to near certainty, at a cost of about 0.7 extra calls per run. Module 1's loop is the <span class="math" data-display="0">k = 1</span> row: at <span class="math" data-display="0">p = 0.2</span> it finishes one run in three. Real failures are not independent (a server that is down stays down for a while), so treat the formula as a best case and the interval column as the cost of believing it.</p>
 <h2 id="how-long-to-wait-exponential-backoff-with-full-jitter">How long to wait: exponential backoff with full jitter</h2>
 <p>Retrying at once hits a struggling server when it can least cope. The standard wait doubles with each attempt up to a cap. The standard mistake is to make it exact. When a thousand agents fail at the same moment (a deploy, a network blip), exact backoff makes them retry at exactly 0.5 s, then 1 s, then 2 s: the herd stays a herd. <strong>Full jitter</strong> draws each wait uniformly from <span class="math" data-display="0">[0, \min(\text{cap}, \text{base} \cdot 2^n)]</span> (Brooker, 2015):</p>
-<pre><code class="language-python">def backoff(attempt, base=0.5, cap=8.0, rng=None):
-    rng = rng or random
-    return rng.uniform(0.0, min(cap, base * 2 ** attempt))
-</code></pre>
+<p>Here <span class="math" data-display="0">n</span> counts retries from 0. <code>backoff</code> in <code>loop/retry.py</code>, which you write, returns one such draw. Worked with the kit's defaults, base 0.5 s and cap 8 s, and one seeded draw per retry:</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Retry <span class="math" data-display="0">n</span></th>
+<th style="text-align:right">0</th>
+<th style="text-align:right">1</th>
+<th style="text-align:right">2</th>
+<th style="text-align:right">3</th>
+<th style="text-align:right">4</th>
+<th style="text-align:right">5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>window, <span class="math" data-display="0">\min(8, 0.5 \cdot 2^n)</span> s</td>
+<td style="text-align:right">0.5</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>one draw, s</td>
+<td style="text-align:right">0.16</td>
+<td style="text-align:right">0.15</td>
+<td style="text-align:right">1.30</td>
+<td style="text-align:right">0.29</td>
+<td style="text-align:right">4.29</td>
+<td style="text-align:right">2.93</td>
+</tr>
+</tbody>
+</table></div>
+<p>A draw can be shorter than the one before (retries 1 and 3): only the window grows. From retry 4 on, the cap holds it at 8 s.</p>
 <p>The study's herd: 1,000 clients fail at <span class="math" data-display="0">t = 0</span> and each retries four times; load is counted in 100 ms buckets.</p>
 <div class="table"><table>
 <thead>
