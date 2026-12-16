@@ -59,7 +59,7 @@ POSTS = [
         "date": "2026-12-16",
         "canonical": "https://srmalka.com/blog/agent-evals-from-outcomes-to-traces/",
         "title": 'From the vibe check to the trace: what Anthropic, AWS, LangChain and OpenAI built',
-        "dek": 'Four guides move the unit of evaluation from the final answer to the trace. The arithmetic says why: four steps at 95% each finish cleanly 81% of the time, and an eval that passes 30 of 30 still allows a failure rate of up to one in ten. Part 2 of 6.',
+        "dek": 'Four guides move the unit of evaluation from the final answer to the trace. The arithmetic says why: four steps at 95% each finish cleanly 81% of the time, and a task that fails 100 times out of 100 can still have a success rate of up to about 3%. Part 2 of 6.',
         "tags": ['Evaluation', 'Agent evals series'],
         "refs": [
             ('Anthropic (Jan 2026). Demystifying evals for AI agents.', 'https://www.anthropic.com/research/demystifying-evals-for-ai-agents'),

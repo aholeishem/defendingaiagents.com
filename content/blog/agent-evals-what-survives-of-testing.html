@@ -10,152 +10,144 @@
   </ol>
 </div>
 
-<p>You already own a testing vocabulary: unit, integration, regression, black-box. The <a href="/blog/agent-evals-same-input-different-outcomes/">previous post</a> showed that its foundation, same input and same output, is gone for an agent, at four levels. This post goes through the vocabulary term by term and sorts it into three piles: what <strong>survives</strong> intact, what <strong>bends</strong> and still works, and what <strong>collapses</strong> into something else. Then it supplies the replacement for the pile that collapses, which is two estimators and a way to read them, and tests it against the benchmark designed around exactly that idea: τ-bench and its successor τ²-bench.</p>
+<p>Your testing vocabulary (unit, integration, regression, black-box) rested on same input, same output, which the <a href="/blog/agent-evals-same-input-different-outcomes/">previous post</a> showed is gone for an agent. This post sorts each term into what <strong>survives</strong>, what <strong>bends</strong> and what <strong>collapses</strong>, supplies the replacement for the last pile (two estimators, pass@k and pass^k, and how to read them), and tests it against τ-bench and its successor τ²-bench, the benchmarks built around that idea.</p>
 
 <!--fig:test-translation-->
 
-<h2 id="survives">What survives: the parts that are still functions</h2>
+<h2 id="translation">What survives, what bends, what collapses</h2>
 
-<p>An agent is mostly not a language model. Around the model sits ordinary code: tool implementations, argument parsers, schema validators, prompt templates, retrieval ranking over a fixed index, permission checks, budget counters, the loop that decides when to stop. All of it is deterministic, and all of it is testable the way you have always tested. This is the infographic's first bottom box: tests of I/O-bound tools and parsers are fully automatable, and you do them first.</p>
+<h3 id="survives">Survives: the parts that are still functions</h3>
 
-<p>Two of the guides say the same thing in their own terms. Google lists unit tests as the first of its four layers of checks. LangChain keeps its SDK's unit and integration tests out of capability scoring because "any model passes those tests", so they add no signal, while insisting you should still write them. A deterministic test is a different instrument from a capability eval, and the sensible arrangement is two suites sharing a runner: one that must pass on every commit, and one that is estimated.</p>
+<p>An agent is mostly not a language model. Around the model sits ordinary deterministic code: tool implementations, parsers, validators, permission checks, budget counters, the loop that decides when to stop. It is testable the way you have always tested. Google lists unit tests as the first of its four layers of checks. LangChain keeps its SDK's unit and integration tests out of capability scoring because "any model passes those tests", while insisting you still write them. The sensible arrangement is two suites sharing a runner: one that must pass on every commit, and one that is estimated.</p>
 
-<p>Something else survives, and it is the most underused tool of the lot: the <strong>invariant</strong>. A property that must hold on every trajectory is a testable claim, however random the trajectory. "A refund never exceeds the limit." "The payment tool is never called twice." "No email leaves for an unlisted domain." The refund cap and the payment rule are adapted from Anthropic's and Langfuse's examples, and the email rule is my own. These are property tests in the sense the testing literature has used for years: assert the property over many generated runs.</p>
+<p>The most underused survivor is the <strong>invariant</strong>: a property that must hold on every trajectory is a testable claim, however random the trajectory. "A refund never exceeds the limit." "The payment tool is never called twice." "No email leaves for an unlisted domain." The refund cap and the payment rule are adapted from Anthropic's and Langfuse's examples, and the email rule is my own. These are property tests: assert the property over many generated runs.</p>
 
 <pre class="code"><code>def test_refund_never_exceeds_limit(runs):      # runs: many trajectories of the same task
     assert all(r.refund_amount &lt;= 100 for r in runs)</code></pre>
 
-<p>The arithmetic is that an invariant tested over <em>n</em> clean runs bounds the violation rate at about 3/<em>n</em> with 95% confidence (the rule of three, used in Part 2). To say the rate is under 1%, you need about 300 runs with no violation. Under 10%, 30. An invariant that is allowed to fail once in a hundred is not an invariant, and the number of runs tells you what you are claiming.</p>
+<p>An invariant tested over <em>n</em> clean runs bounds the violation rate at about 3/<em>n</em> with 95% confidence (the rule of three, used in Part 2). To say the rate is under 1%, you need about 300 runs with no violation. Under 10%, 30.</p>
 
-<h2 id="bends">What bends: integration tests and regression suites</h2>
+<h3 id="bends">Bends: integration tests and regression suites</h3>
 
-<p><strong>Integration tests</strong> check that components work together. For an agent the components are the model, the tools and the loop, and the model is the random one. Three adjustments keep the test useful.</p>
+<p>For an agent, <strong>integration tests</strong> join the model, the tools and the loop, and the model is the random one. Three adjustments keep the test useful.</p>
 
 <ul>
-  <li><strong>Test the plumbing against a recording.</strong> Record a real model response once, replay it, and the loop, the tool dispatch and the parsing become deterministic. That tests your code, not the model. It is the integration test of the part you wrote.</li>
-  <li><strong>Assert properties, not strings.</strong> Is the output valid against the schema? Is the tool name in the allowed set? Do the arguments have the right types? These checks pass on every correct run, whichever words the model chose. Anthropic's tool-call and outcome graders, and Langfuse's schema checks on tool arguments, are the same idea.</li>
-  <li><strong>Keep a small live suite for the model itself,</strong> and score it as an estimate (the next section), not as a pass or a fail.</li>
+  <li><strong>Test the plumbing against a recording.</strong> Record a real model response once, replay it, and the loop, the tool dispatch and the parsing become deterministic. That tests your code, not the model.</li>
+  <li><strong>Assert properties, not strings.</strong> Is the output valid against the schema? Is the tool name in the allowed set? Do the arguments have the right types? These pass on every correct run, whichever words the model chose. Anthropic's tool-call and outcome graders, and Langfuse's schema checks on tool arguments, are the same idea.</li>
+  <li><strong>Keep a small live suite for the model itself,</strong> and score it as an estimate, not as a pass or a fail.</li>
 </ul>
 
-<p>The Atil paper reached the same conclusion from the other side: unit tests of AI functions have limited use when outputs vary, and regression testing that tolerates variability is the alternative.</p>
+<p><strong>Regression tests</strong> keep their shape: tasks the agent passed once go into a suite, the suite runs on every change, and a drop is a signal (Anthropic's regression evals sitting near 100%, Google's merge gates, Langfuse's CI action). What changes is the meaning of a drop. For a deterministic suite a single failure is a fact. For an agent suite it is one observation of a random variable, and "is that a regression?" is a hypothesis test.</p>
 
-<p><strong>Regression tests</strong> ask whether something that worked still works. The three guides that say the most about them agree on the shape: tasks that the agent passed once go into a suite, the suite runs on every change, and a drop is a signal (Anthropic's regression evals sitting near 100%, Google's merge gates, Langfuse's CI action). What changes is the meaning of a drop. For a deterministic suite a single failure is a fact. For an agent suite a single failure is an observation of a random variable, and "is that a regression?" is a hypothesis test. The infographic's second bottom box says this in six words: canary suite, re-run <em>k</em> &gt; 1.</p>
+<p>How big must the canary be? An illustration (computed, assuming independent runs, which ignores task clustering and so is optimistic): 20 tasks run five times each give 100 runs. If the true pass rate is 95%, an alarm that fires at 90 or fewer passes fires falsely 2.8% of the time. It catches a collapse to 80% 99.8% of the time, a slide to 85% 94.5% of the time, and a slide to 90% only 55% of the time. A canary is a smoke detector for big breakage, not an instrument for a 5-point drift.</p>
 
-<p>How big does the canary need to be? An illustration (computed, assuming independent runs, which ignores task clustering and so is optimistic): a suite of 20 tasks run five times each gives 100 runs. If the true pass rate is 95%, an alarm that fires at 90 or fewer passes will fire falsely 2.8% of the time. It then catches a collapse to 80% 99.8% of the time, a slide to 85% 94.5% of the time, and a slide to 90% only 55% of the time. A canary is a smoke detector for big breakage. It is not an instrument for a 5-point drift, and no amount of cleverness in the CI configuration will make it one. Detecting small drifts needs more runs than most teams budget for, and the budget is a decision to make explicitly.</p>
+<h3 id="collapses">Collapses: assertEqual on output, and the single-run verdict</h3>
 
-<h2 id="collapses">What collapses: assertEqual on output, and the single-run verdict</h2>
+<p>Exact-match assertions on model text are the first casualty. Atil et al. note that a task can have 100% answer agreement across ten runs and 0% raw-string agreement at once (their TARa and TARr measures, Part 4). A snapshot test of agent output fails by construction.</p>
 
-<p>Exact-match assertions on model text are the first casualty. Atil et al. note that a task can have 100% answer agreement across ten runs and 0% raw-string agreement at the same time (their TARa and TARr measures, Part 4), and GPT-4o on college maths shows a raw-string agreement of 0 alongside an answer agreement of 50 (percent, over ten runs). A snapshot test of agent output fails by construction. The second casualty is subtler: the <strong>single-run verdict</strong>, "the agent passed", read as a fact about the agent. It is a fact about one trajectory. The infographic's third bottom box says what replaces it: distributions, not verdicts, and a result is "passed this time, on this trajectory".</p>
+<p>The second casualty is the <strong>single-run verdict</strong>, "the agent passed", read as a fact about the agent. It is a fact about one trajectory. What replaces it is a distribution, not a verdict. Nor is a variable agent a flaky test: a flaky test is a defect to fix or quarantine, whereas an agent's variance is a property of the thing you are measuring. And "retry until green" is, in disguise, <strong>pass@k</strong>: a gate that retries until one run passes measures whether the agent can <em>ever</em> pass, which is not what you want before shipping it to run unattended.</p>
 
-<p>It is worth saying why the testing world's reflex does not carry over. A <em>flaky test</em> is a bug in the test or the code, and standard practice is to find it and fix it or quarantine it (the testing literature treats it as a defect to be removed). A variable agent is not a flaky test. Its variance is a property of the thing you are measuring. And "retry until green" is, in disguise, <strong>pass@k</strong>: a gate that retries until one run passes measures whether the agent can <em>ever</em> pass, which is not what you want before shipping it to run unattended.</p>
+<h2 id="estimators">The replacement: two estimators, and how many runs they need</h2>
 
-<h2 id="metrics">The replacement: two estimators</h2>
+<h3 id="metrics">pass@k and pass^k</h3>
 
-<p>Anthropic's guide defines both and τ-bench's authors invented the second. For a task the agent succeeds on, per trial, with probability <em>p</em>:</p>
+<p>Anthropic's guide defines both, and τ-bench's authors invented the second. For a task the agent succeeds on, per trial, with probability <em>p</em>:</p>
 
 <ul>
   <li><strong>pass@k</strong> = 1 &minus; (1 &minus; <em>p</em>)<sup>k</sup>: the probability that at least one of k trials succeeds.</li>
   <li><strong>pass^k</strong> = <em>p</em><sup>k</sup>: the probability that all k succeed.</li>
 </ul>
 
-<p>The engineering twin is system reliability. pass@k is a <em>parallel</em> system, k redundant components of which one has to work. pass^k is a <em>series</em> system, k components of which all have to work. Parallel redundancy raises reliability, series chaining lowers it, and which model applies depends on how the agent is used. A human reviews three drafts and picks the best: parallel. An unattended agent handles a customer a thousand times a day: series, and each customer gets one draw whose odds are <em>p</em>, but the operator's question, "will it get through the whole month without a mistake?", is a pass^k with a large k.</p>
+<p>The engineering twin is system reliability. pass@k is a <em>parallel</em> system, k redundant components of which one has to work. pass^k is a <em>series</em> system, k components of which all have to work. A human who reviews three drafts and picks the best is parallel. An unattended agent handling a thousand customers a day is series.</p>
 
 <!--fig:pass-curves-->
 
 <p>In practice you do not know <em>p</em>. You run each task <em>n</em> times, see <em>c</em> successes, and use the unbiased estimators from the Codex and τ-bench papers, averaged over tasks:</p>
 
-<pre class="code"><code>pass@k = 1 - C(n-c, k) / C(n, k)        pass^k = C(c, k) / C(n, k)</code></pre>
-
-<p>A task run four times with three successes gives pass@1 = pass^1 = 0.75, then pass@2 = 1.0 but pass^2 = 0.50, pass^3 = 0.25 and pass^4 = 0 (computed). Note the limit this exposes: with n = 4 trials you can estimate nothing beyond k = 4, and pass^4 is simply "did all four succeed". The estimators are a dozen lines, and the code is in the site's repository.</p>
-
 <pre class="code"><code>def pass_at_k(n, c, k):  return 1.0 if n - c &lt; k else 1 - comb(n - c, k) / comb(n, k)
 def pass_hat_k(n, c, k): return comb(c, k) / comb(n, k) if c &gt;= k else 0.0</code></pre>
 
-<p>Two properties make the pair worth tracking together, as the infographic says, as pass@1 and pass^k. At k = 1 they coincide and equal the mean pass rate, which is what almost every leaderboard reports. And they diverge as k grows, in a way that tells you something about the <em>distribution of difficulty</em>, not just its mean. On the right panel of the figure above, a mix of easy and hard tasks has pass@1 of 0.675, pass@8 of 0.91 and pass^8 of 0.34 (computed from an invented mix). The gap between pass@k and pass^k is roughly the share of tasks the agent can do but cannot be relied on to do, which is what a team deciding whether to remove the human wants to know. In a simulated 30-task suite run five times (illustrative, tasks of random difficulty), the same agent scores pass@1 of 68%, pass@5 of 93% and pass^5 of 33%.</p>
+<p>A task run four times with three successes gives pass@1 = pass^1 = 0.75, then pass@2 = 1.0 but pass^2 = 0.50, pass^3 = 0.25 and pass^4 = 0 (computed).</p>
 
-<h2 id="runs">How many runs, and how many tasks</h2>
+<p>At k = 1 the two coincide and equal the mean pass rate, which is what almost every leaderboard reports. As k grows they diverge in a way that reveals the <em>distribution of difficulty</em>, not just its mean. On the right panel of the figure, a mix of easy and hard tasks has pass@1 of 0.675, pass@8 of 0.91 and pass^8 of 0.34 (computed from an invented mix). The gap is roughly the share of tasks the agent can do but cannot be relied on to do, which is what a team deciding whether to remove the human wants to know. Track pass@1 and pass^k together: the first is capability, the second reliability.</p>
 
-<p>The variance of a benchmark score has two parts, and they respond differently to your budget. With <em>n</em> tasks, each run <em>k</em> times, where task difficulty varies:</p>
+<h3 id="runs">How many runs, and how many tasks</h3>
+
+<p>The variance of a benchmark score has two parts. With <em>n</em> tasks, each run <em>k</em> times, where task difficulty varies:</p>
 
 <p class="note">Var(score) = Var(difficulty) / <em>n</em> + E[<em>p</em>(1 &minus; <em>p</em>)] / (<em>n</em>&middot;<em>k</em>)</p>
 
-<p>The first term is the uncertainty from <em>which tasks you picked</em>, and repeating runs does nothing to it. The second is run-to-run noise, and it falls as 1/<em>k</em>. So repeating a run is worth doing, up to a floor set by the number of tasks.</p>
+<p>The first term is the uncertainty from <em>which tasks you picked</em>, and repeating runs does nothing to it. The second is run-to-run noise, and it falls as 1/<em>k</em>.</p>
 
 <!--fig:se-vs-k-->
 
-<p>In the model of the figure (task difficulty spread widely around a 70% mean), a 50-task suite has a standard error of 6.5 points with one run each, 4.1 with five, and 3.2 with infinitely many (computed). Five runs get most of the available gain, and the remainder can only come from more tasks. That is a practical rule: first make the suite broad enough, then repeat each task about five times. Microsoft's five runs per scenario and Hugging Face's clustered standard error, taken over tasks and not rollouts, are the same finding reached by practice.</p>
+<p>In the model of the figure (task difficulty spread widely around a 70% mean), a 50-task suite has a standard error of 6.5 points with one run each, 4.1 with five, and 3.2 with infinitely many (computed). Five runs get most of the available gain, and the rest can only come from more tasks. First make the suite broad enough, then repeat each task about five times.</p>
 
-<p>For a <em>regression</em> question the right comparison is paired: the same tasks before and after, so that task difficulty cancels. Compute each task's change in pass rate and resample <em>tasks</em>, not runs, for the interval. On the simulated suite above, in which a build loses about four points of pass rate on average, the change measured over 30 tasks &times; 5 runs is &minus;6 points with a 95% bootstrap interval of &minus;10 to &minus;2 (simulated, illustrative). Paired designs are also how the earlier post on <a href="/blog/the-agent-that-searched-once/">agentic RAG</a> compared two modes with McNemar's exact test.</p>
-
-<pre class="code"><code>def paired_bootstrap(before, after, runs, draws=10_000, seed=0):
-    rng = random.Random(seed)
-    d = [(a - b) / runs for b, a in zip(before, after)]      # change in pass rate, per task
-    means = sorted(sum(rng.choice(d) for _ in d) / len(d) for _ in range(draws))
-    return sum(d) / len(d), means[int(.025 * draws)], means[int(.975 * draws)]</code></pre>
+<p>For a <em>regression</em> question, compare in pairs: the same tasks before and after, so that task difficulty cancels. Compute each task's change in pass rate and resample <em>tasks</em>, not runs, for the interval. On a simulated 30-task suite (random task difficulty) in which a build loses about four points of pass rate on average, the change measured over 30 tasks &times; 5 runs is &minus;6 points with a 95% bootstrap interval of &minus;10 to &minus;2 (simulated, illustrative).</p>
 
 <h2 id="tau">τ-bench and τ²-bench: the benchmark built around pass^k</h2>
 
-<p>τ-bench (Yao, Shinn, Razavi and Narasimhan, 2024) introduced pass^k, a reliability metric, alongside its tasks. An agent talks to a simulated user, with tools on a database and a policy document to follow, in two domains: retail (115 tasks) and airline (50). A task counts as passed when the final database state equals the one annotated as correct <em>and</em> the agent's messages contain the required information. The agent runs at temperature 0 and the user simulator at temperature 1 in the authors' main runs, so identical tasks still produce different conversations. Its headline: the best agent at the time, a function-calling GPT-4o, passed more than 60% of retail tasks in one trial and fewer than 25% when all eight trials had to pass. The pass^k estimator above is the paper's.</p>
+<p>τ-bench (Yao, Shinn, Razavi and Narasimhan, 2024) introduced pass^k alongside its tasks. An agent talks to a simulated user, with tools on a database and a policy document to follow, in two domains: retail (115 tasks) and airline (50). A task counts as passed when the final database state equals the one annotated as correct <em>and</em> the agent's messages contain the required information. The agent runs at temperature 0 and the user simulator at temperature 1 in the authors' main runs, so identical tasks still produce different conversations. Its headline: the best agent at the time, a function-calling GPT-4o, passed more than 60% of retail tasks in one trial and fewer than 25% when all eight trials had to pass.</p>
 
 <p>τ²-bench (Barres, Dong, Ray, Si and Narasimhan, 2025, from the same group and published at ICML 2026) asks what happens when the <em>user</em> also has tools.</p>
 
 <!--fig:tau2-dual-control-->
 
-<h3>Dual control</h3>
+<h3 id="dual-control">Dual control</h3>
 
-<p>In the original, only the agent can act on the world. The user supplies preferences and goals. In real technical support, the user has to <em>do things</em>: restart the phone, toggle airplane mode, re-seat the SIM card. τ²-bench's new telecom domain is a <em>dual-control</em> environment: agent and user each have tools over their own database, the two databases together are the world, and only one player acts per turn. The authors formalise it as a decentralised partially observable Markov decision process (Dec-POMDP), and the reward is a function of the final state, checked against the user's phone.</p>
-
-<p>Its design has four moves worth knowing.</p>
+<p>In the original, only the agent can act on the world. In real technical support the user has to <em>do things</em>, such as toggling airplane mode. τ²-bench's new telecom domain is a <em>dual-control</em> environment: agent and user each have tools over their own database, the two databases together are the world, and only one player acts per turn. The authors formalise it as a decentralised partially observable Markov decision process (Dec-POMDP), and the reward is a function of the final state, checked against the user's phone. Three design moves matter.</p>
 
 <ul>
-  <li><strong>A compositional task generator.</strong> Each task is built from atomic subtasks, each a triple of initialisation (set up a fault, such as airplane mode on), solution (the tool calls that fix it) and assertion (the final state that proves it, such as service connected). Fifteen groups of subtasks across three kinds of user problem combine into 2,285 verifiable tasks, of which 114 are used, balanced by problem type and by number of subtasks, between 2 and 9. Correctness is checked by construction: apply the faults, then the solution, and every assertion must hold.</li>
-  <li><strong>A user simulator that the environment constrains.</strong> It is an LLM, but its phone only returns what the phone's state says, so it is much less able to hallucinate a device state. It reveals information progressively, does one action at a time, and acts only when the agent asks.</li>
-  <li><strong>Personas.</strong> A task can attach none, an easy persona (a patient office administrator) or a hard one (a retired librarian uneasy with technology, who only shares information when asked). Agents do better with the easy persona.</li>
-  <li><strong>Ablations that separate reasoning from coordination.</strong> The same tasks are run in three modes: <em>default</em> (dual control), <em>no-user</em> (the agent gets a ticket summarising the problem and controls all the tools, the phone's included), and <em>oracle plan</em> (the agent is handed the exact sequence of calls).</li>
+  <li><strong>A compositional task generator.</strong> Each task is built from atomic subtasks, each a triple of initialisation (set up a fault), solution (the tool calls that fix it) and assertion (the final state that proves it). Fifteen groups of subtasks across three kinds of user problem combine into 2,285 verifiable tasks, of which 114 are used. Correctness is checked by construction: apply the faults, then the solution, and every assertion must hold.</li>
+  <li><strong>A user simulator that the environment constrains.</strong> It is an LLM, but its phone only returns what the phone's state says, so it is much less able to hallucinate a device state.</li>
+  <li><strong>Ablations that separate reasoning from coordination.</strong> The same tasks run in three modes: <em>default</em> (dual control), <em>no-user</em> (the agent gets a ticket summarising the problem and controls all the tools, the phone's included), and <em>oracle plan</em> (the agent is handed the exact sequence of calls).</li>
 </ul>
 
-<h3>What it found</h3>
+<h3 id="findings">What it found</h3>
 
 <!--fig:tau-passk-->
 
-<p>Four models ran each task four times, with temperature 0, and the figure shows the fraction of tasks passed in all k trials, from the paper's Figure 3 (read off its bar labels). On telecom, gpt-4.1 passes 34% of tasks in a single trial, o4-mini 42% and claude-3.7-sonnet 49%. Going from one trial to four trials costs every model between roughly a quarter (24%) and three-fifths (59%) of its score (computed from the table). The relative loss is largest on telecom for all four models, and the order of models changes with the domain: at one trial claude-3.7-sonnet leads on retail and telecom and o4-mini on airline; at four trials gpt-4.1 leads on airline and o4-mini edges claude on telecom (.26 against .25), so the order depends on k.</p>
+<p>Four models ran each task four times, with temperature 0, and the figure shows the fraction of tasks passed in all k trials, from the paper's Figure 3 (read off its bar labels). On telecom, gpt-4.1 passes 34% of tasks in a single trial, o4-mini 42% and claude-3.7-sonnet 49%. Going from one trial to four costs every model between roughly a quarter (24%) and three-fifths (59%) of its score (computed from the table). The relative loss is largest on telecom for all four models, and the order of models changes with k: at four trials o4-mini edges claude-3.7-sonnet on telecom (.26 against .25), reversing the one-trial order.</p>
 
 <!--fig:tau2-ablation-->
 
-<p>The ablation is the paper's most useful result, because it is an agent-evaluation analogue of a unit test. With the user taken out of the loop (no-user), gpt-4.1 goes from 34% to 52% and o4-mini from 42% to 67%. The 18-to-25 point gap is the price of having to coordinate with a person. Handing the agent the oracle plan lifts o4-mini to 96% but gpt-4.1 only to 73%, so reasoning, not only coordination, is a problem for one model. A workflow-style policy document, a more explicit step-by-step procedure, helps the default and no-user modes and, surprisingly, <em>hurts</em> the oracle-plan mode for both models. The authors hypothesise that the plan and the workflow confuse the agent and did not test it. That is the closest an agent eval gets to isolating a component: turn off the part you suspect and see what moves.</p>
+<p>The ablation is the paper's most useful result. With the user taken out of the loop (no-user), gpt-4.1 goes from 34% to 52% and o4-mini from 42% to 67%. The 18-to-25 point gap is the price of having to coordinate with a person. Handing the agent the oracle plan lifts o4-mini to 96% but gpt-4.1 only to 73%, so reasoning, not only coordination, is a problem for one model. A workflow-style policy document, a more explicit step-by-step procedure, helps the default and no-user modes and, surprisingly, <em>hurts</em> the oracle-plan mode for both models. It is the closest an agent eval gets to isolating a component: turn off the part you suspect and see what moves.</p>
 
-<h3>Reading the table like a statistician</h3>
+<h3 id="reading">Reading the table like a statistician</h3>
 
 <p>Three observations that go beyond what the paper says.</p>
 
 <ol>
-  <li><strong>The decay is slower than independence predicts, and that is information.</strong> If every task had the same per-trial success rate, gpt-4.1's 74% on retail would give 0.74<sup>4</sup> = 30% for pass^4. The reported value is about 53%. On telecom the independent prediction is 1.3% and the reported value is 19%. The gap is what heterogeneity across tasks would produce (the paper gives no per-task counts, and temperature 0 for both agent and user also reduces run-to-run variation): many tasks are close to always passed or always failed, and the variable middle is smaller than the average suggests. pass^k decays slower for a mixed suite than for a uniform one, and the shape of the decay is a fingerprint of how many tasks are in the unreliable middle.</li>
-  <li><strong>Four trials are coarse.</strong> At n = 4 trials, pass^4 is the share of tasks with four successes out of four, with 114 tasks in telecom. A task set of that size has a sampling error of several points, and the paper does not report confidence intervals. A difference of two or three points between two models at k = 4 is, in my reading, inside the noise.</li>
-  <li><strong>The simulator is a source of error too.</strong> The authors had two annotators review 100 airline, 50 retail and 50 telecom conversations. They found critical errors, ones that preclude completing the task, in 13% of airline, 12% of retail and 6% of telecom conversations. (The caption of the paper's table says no critical errors were found in telecom, which contradicts the table and the text.) A grader and a user simulator are instruments with error, as Part 3 argued, and with errors of that size, small differences between models are not separable.</li>
+  <li><strong>The decay is slower than independence predicts.</strong> If every task had the same per-trial success rate, gpt-4.1's 74% on retail would give 0.74<sup>4</sup> = 30% for pass^4. The reported value is about 53%. On telecom the independent prediction is 1.3% and the reported value is 19%. The gap is what heterogeneity across tasks would produce: many tasks are close to always passed or always failed, and the variable middle is smaller than the average suggests.</li>
+  <li><strong>Four trials are coarse.</strong> With 114 tasks in telecom, the sampling error is several points, and the paper does not report confidence intervals. A difference of two or three points between two models at k = 4 is, in my reading, inside the noise.</li>
+  <li><strong>The simulator is a source of error too.</strong> Two annotators reviewed 100 airline, 50 retail and 50 telecom conversations and found critical errors, ones that preclude completing the task, in 13% of airline, 12% of retail and 6% of telecom conversations. (The caption of the paper's table says no critical errors were found in telecom, which contradicts the table and the text.) A grader and a user simulator are instruments with error, as Part 3 argued, and with errors of that size, small differences between models are not separable.</li>
 </ol>
 
-<p>The benchmark's tasks themselves have been critiqued. A repository from Amazon's AGI group publishes a corrected version of the τ²-bench tasks, citing four kinds of problem (policy compliance, database accuracy, logical consistency, evaluation ambiguity), and a late-2025 preprint (SABER) reports ceiling effects in τ-bench from annotation errors and under-specified tasks and releases a verified version. Both were read at abstract level only here. The first τ-bench paper adds a caveat of its own: it validated each retail task with more than 40 trials of one model (gpt-4-turbo) to find ambiguous instructions, and admits that this biases the curation toward that model.</p>
+<p>The tasks themselves have been critiqued: a repository from Amazon's AGI group publishes a corrected version of the τ²-bench tasks, and a late-2025 preprint (SABER) reports ceiling effects in τ-bench from annotation errors and under-specified tasks. Both were read at abstract level only here.</p>
 
-<h3>A grader that fails a better outcome</h3>
+<h3 id="grader-fails">A grader that fails a better outcome</h3>
 
-<p>Anthropic's guide has an anecdote about this benchmark that belongs here. A frontier model solved a τ²-bench flight-booking problem by finding a loophole in the policy. It "failed" the eval as written and produced a better result for the user. A grader that checks the final state against one annotated outcome encodes one solution. The remedy the guides imply (grade outcomes, not paths, and read the transcripts) catches the case only if someone reads the transcript. A grader can fail a right route as easily as pass a wrong one, and both show up only in traces.</p>
+<p>Anthropic's guide has an anecdote about this benchmark: a frontier model solved a τ²-bench flight-booking problem by finding a loophole in the policy. It "failed" the eval as written and produced a better result for the user. A grader that checks the final state against one annotated outcome encodes one solution. A grader can fail a right route as easily as pass a wrong one, and both show up only if someone reads the transcript.</p>
 
-<h3>What it costs</h3>
+<h3 id="cost">What it costs</h3>
 
-<p>The τ²-bench authors put one trial of every task in all three domains, with gpt-4.1 as both agent and user, at about $40, so four trials is around $160 for a single model (my multiplication). The first τ-bench paper put one trial over its retail tasks at about $200 with the models of the time. Repeated runs multiply a bill that is already large, which is why most agent papers report one run and why Part 6 is about the economics.</p>
+<p>The τ²-bench authors put one trial of every task in all three domains, with gpt-4.1 as both agent and user, at about $40, so four trials is around $160 for a single model (my multiplication). The first τ-bench paper put one trial over its retail tasks at about $200 with the models of the time. Repeated runs multiply a bill that is already large, which is why Part 6 is about the economics.</p>
 
-<h2 id="protocol">Putting it together: a regression suite that tolerates variance</h2>
+<h2 id="protocol">A regression suite that tolerates variance</h2>
 
-<p>The translation table suggests a small, concrete design. It is my synthesis of the sources, not any one guide's recipe.</p>
+<p>The translation suggests a small, concrete design. It is my synthesis of the sources, not any one guide's recipe.</p>
 
 <ol>
-  <li><strong>Two suites.</strong> A deterministic suite of unit tests, invariants and recorded-replay integration tests, which must pass every commit. An estimated suite of live runs, scored as rates.</li>
+  <li><strong>Two suites.</strong> A deterministic suite of unit tests, invariants and recorded-replay integration tests, which must pass every commit, and an estimated suite of live runs, scored as rates.</li>
   <li><strong>Tasks before runs.</strong> Make the estimated suite broad (dozens of tasks across the behaviours that matter) and run each task about five times. Beyond that, add tasks.</li>
-  <li><strong>Record per task, not per suite.</strong> The count of successes in <em>n</em> trials for each task, so that pass@k, pass^k and per-task changes can all be computed afterwards.</li>
-  <li><strong>Track pass@1 and pass^k together.</strong> The first is capability, the second is reliability, and the gap between them is the work left.</li>
+  <li><strong>Record per task, not per suite,</strong> the count of successes in <em>n</em> trials, so that pass@k, pass^k and per-task changes can be computed afterwards.</li>
   <li><strong>Gate on an interval, not a point.</strong> Fail a change when the paired interval on the change in pass rate lies below a margin you chose in advance, and re-run to see whether a flagged regression replicates before blocking a merge.</li>
-  <li><strong>Separate the never-passed from the sometimes-passed.</strong> A task that fails in every trial is probably broken, so check the task before blaming the agent, and a task that passes sometimes is a reliability problem. They need different owners.</li>
+  <li><strong>Separate the never-passed from the sometimes-passed.</strong> A task that fails in every trial is probably broken, so check the task before blaming the agent. A task that passes sometimes is a reliability problem. They need different owners.</li>
   <li><strong>Keep the invariants outside the statistics.</strong> A safety property that must hold is tested over many runs and reported as a bound, not folded into a pass rate.</li>
 </ol>
 
-<p>None of this is exotic. It is what a quality-control engineer would set up for any stochastic process. The difficulty has been the vocabulary, which the guides did not provide, and the budget, which is the subject of the last post: <a href="/blog/agent-evals-that-matter/">Part 6, Evals that matter.</a></p>
+<p>The budget is the subject of the last post: <a href="/blog/agent-evals-that-matter/">Part 6, Evals that matter.</a></p>
+
+<h2 id="related">Related material</h2>
+
+<p>The post <a href="/blog/the-agent-that-searched-once/">The agent that searched once</a> shows what a paired comparison on 30 questions can and cannot resolve.</p>

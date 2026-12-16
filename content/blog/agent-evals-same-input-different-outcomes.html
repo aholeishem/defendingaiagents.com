@@ -10,82 +10,72 @@
   </ol>
 </div>
 
-<p>Every test you have written assumes a contract, and the contract is so old that nobody writes it down: given the same input, the program produces the same output. <code>assertEqual(f(x), y)</code> is a claim about <em>one execution</em>, and it can be checked in one execution because <code>f</code> is a function. Mocks, fixtures, snapshots, "retry on flake" and the very idea of a build that is red or green are all built on it.</p>
+<p>Every test you have written assumes a contract so old that nobody writes it down: the same input gives the same output. <code>assertEqual(f(x), y)</code> is a claim about one execution, checkable in one execution because <code>f</code> is a function. Agents break the contract at four stacked levels, which none of the guides in <a href="/blog/agent-evals-the-map/">Part 1</a> spells out. The papers do, and this post goes through them from the bottom: what has been measured, by whom, with which numbers, and what has not.</p>
 
-<p>Agents break the contract, and the infographic that started this series says it breaks "at four stacked levels". That is a good way to put it, and none of the eight guides in <a href="/blog/agent-evals-the-map/">Part 1</a> gives the levels. The papers do. This post goes through them from the bottom: the arithmetic inside a chip, the software that serves the model, the service and its settings, and the loop around the model. At each level it says what has been measured, by whom, with which numbers, and what has not been measured at all.</p>
-
-<p>The statistical frame is that a deterministic program is a function and an agent is a <strong>random variable</strong>. You cannot check a random variable against a value. You can estimate its distribution, and the cost of the estimate is the number of runs. The question this post answers is how much randomness there is, and where it comes from, because that decides how many runs you need.</p>
+<p>The statistical frame: a deterministic program is a function, and an agent is a <strong>random variable</strong>. You cannot check a random variable against a value. You can estimate its distribution, and the cost of the estimate is the number of runs. How many runs you need depends on how much randomness there is and where it comes from.</p>
 
 <!--fig:four-levels-->
 
-<h2 id="level1">Level 1: arithmetic</h2>
+<h2 id="level1">Levels 1 and 2: arithmetic and the serving software</h2>
 
-<p>Computers add real numbers by rounding after every addition, and rounding makes addition order-dependent. In exact arithmetic (<em>a</em> + <em>b</em>) + <em>c</em> equals <em>a</em> + (<em>b</em> + <em>c</em>). In floating point it does not, because adding a small number to a large one drops the small number's low digits. The Thinking Machines post calls this "the original sin". A two-line demonstration (mine, not the post's):</p>
+<h3>Arithmetic</h3>
+
+<p>Computers round after every addition, and rounding makes addition order-dependent. In exact arithmetic (<em>a</em> + <em>b</em>) + <em>c</em> equals <em>a</em> + (<em>b</em> + <em>c</em>). In floating point it does not, because adding a small number to a large one drops the small number's low digits. The Thinking Machines post calls this "the original sin". A two-line demonstration (mine, not the post's):</p>
 
 <pre class="code"><code>print((0.1 + 1e20) - 1e20)   # 0.0
 print(0.1 + (1e20 - 1e20))   # 0.1</code></pre>
 
-<p>Same three numbers, two groupings, two answers. Both lines run as written in Python (checked on 3.14). A large sum has the same problem at a smaller scale. The figure below takes 4,096 fixed random numbers with a wide range of magnitudes, adds them in 300 random orders in 32-bit floating point, and gets 56 different totals, spread over about six parts in a million of the true value (computed; the demonstration script is in the site's repository).</p>
+<p>Same three numbers, two groupings, two answers. Both lines run as written in Python (checked on 3.14). A large sum has the same problem at a smaller scale: the figure below adds 4,096 fixed random numbers with a wide range of magnitudes in 300 random orders in 32-bit floating point, and gets 56 different totals, spread over about six parts in a million of the true value (computed; the demonstration script is in the site's repository).</p>
 
 <!--fig:float-orders-->
 
-<p>A caution if you reproduce this in Python 3.12 or later: the built-in <code>sum()</code> on floats uses compensated summation and hides the effect, so use an explicit loop. In a loop, shuffling eight fixed numbers 10,000 times gives 255 different totals in our run on 3.14.2. The Thinking Machines post reports 102 for the same experiment, and we could not reproduce that count. The qualitative point reproduces.</p>
+<p>A forward pass is a long chain of sums. The surprising claim in the post is that this is not, by itself, the cause of the run-to-run variation people see: for a fixed batch the sums are repeatable. The variation appears when the order of summation changes with batch size.</p>
 
-<p>A model's forward pass is a long chain of sums: every dot product in every layer. A change in the order of any of them changes the low bits of a number somewhere. That is the source of numerical differences. The surprising claim in the post is that it is not, by itself, the cause of the run-to-run variation people see: for a fixed batch the sums are repeatable. The variation appears when the order of summation changes with batch size.</p>
+<h3>The serving software</h3>
 
-<h2 id="level2">Level 2: the software that serves the model</h2>
+<p>The common explanation is concurrency plus floating point: GPU threads finish in a varying order, so sums accumulate in a varying order. The post calls this "not entirely wrong" but incomplete. It multiplies two 2048 &times; 2048 matrices on a GPU a thousand times, and every result is bit-for-bit identical to the first. Atomic adds, the operations that would make accumulation order depend on which core finishes first, are by the post's account essentially absent from a typical forward pass. The one common exception, attention's backward pass, is a training-time operation. So the forward pass is "run-to-run deterministic".</p>
 
-<p>The common explanation is concurrency plus floating point: GPU threads finish in a varying order, so sums accumulate in a varying order. The post tests it and calls it "not entirely wrong" but incomplete. It multiplies two 2048 &times; 2048 matrices on a GPU a thousand times and asserts that every result is bit-for-bit identical to the first. It is. Atomic adds, the operations that would make accumulation order depend on which core finishes first, are, by the post's account, essentially absent from a typical forward pass: there is usually enough parallelism along the batch to let one core reduce a whole vector, and libraries use reduction schemes with a fixed order. The one common exception, attention's backward pass, is a training-time operation. So the forward pass is "run-to-run deterministic".</p>
-
-<p>Then why do inference endpoints disagree with themselves at temperature 0? The post's answer is that the kernels are deterministic for a <em>given input</em> and are not <strong>batch-invariant</strong>: the result for one request depends on how many other requests share its batch, because the kernel chooses a different reduction strategy for different batch sizes. The batch size at the moment your request arrives depends on server load, which depends on other people. From the server's point of view everything is deterministic. From yours, other users' traffic is an input you cannot see, so the system is nondeterministic.</p>
+<p>Why, then, do endpoints disagree with themselves at temperature 0? The post's answer: the kernels are deterministic for a <em>given input</em> but not <strong>batch-invariant</strong>. The result for one request depends on how many other requests share its batch, because the kernel picks a different reduction strategy for different batch sizes. The batch size when your request arrives depends on server load, which depends on other people. To the server everything is deterministic. To you, other users' traffic is an input you cannot see.</p>
 
 <!--fig:batch-invariance-->
 
-<p>A toy version, which is our construction and not from the post: a "kernel" that splits each row's sum four ways when the batch is small (to keep cores busy) and does a single pass when the batch is large. Row 1 of a batch of 16, summed alone, gives 81.0403, and in the full batch gives 81.04029. Of the 16 rows, 15 differ between the two. Every call is repeatable. Only the batch size changed the answer. Make the strategy independent of the batch, and none of the 16 differs.</p>
+<p>A toy version (our construction, not the post's): a "kernel" that splits each row's sum four ways when the batch is small, to keep cores busy, and does a single pass when the batch is large. Row 1 of a batch of 16, summed alone, gives 81.0403, and in the full batch gives 81.04029. Of the 16 rows, 15 differ between the two. Every call is repeatable, and only the batch size changed the answer. Make the strategy independent of the batch, and none of the 16 differs.</p>
 
 <pre class="code"><code>def kernel(batch, invariant=False):
     # few rows -> split each row to keep the cores busy; many rows -> one pass
     n_splits = 4 if invariant else (1 if len(batch) >= 8 else 4)
     return [row_sum(r, n_splits) for r in batch]</code></pre>
 
-<p>The post's version of the fix is to make every reduction in the model batch-invariant. It walks through the three operations that need it. <strong>RMSNorm</strong> is easy: one row per core, and the trouble is only at small batch sizes, where an engineer is tempted to split the reduction. <strong>Matrix multiplication</strong> is harder: for small matrices the usual libraries split the reduction dimension, which breaks invariance, so the fix is to compile one configuration and use it for every shape, at a cost of about 20% against the vendor library in the authors' unoptimised implementation. <strong>Attention</strong> is the hardest, because its reduction depends on how the sequence is sliced across prefill, decoding, chunking and caching, and the fix needs a fixed split <em>size</em> (not a fixed number of splits) and a consistent layout of the cache before the kernel runs.</p>
-
-<h3>What the experiment shows</h3>
+<p>The post's fix is to make every reduction batch-invariant: for RMSNorm, one row per core; for matrix multiplication, one compiled configuration for every shape, at about 20% against the vendor library in the authors' unoptimised implementation; for attention, a fixed split <em>size</em> (not a fixed number of splits) and a consistent cache layout.</p>
+<h3>What the experiment shows, and what it does not</h3>
 
 <!--fig:feynman-branch-->
 
 <p>The authors sample 1,000 completions at temperature 0 of one prompt, "Tell me about Richard Feynman", from a 235-billion-parameter open model, 1,000 tokens each. With the default set-up there are <strong>80 unique completions</strong>; the most common appears 78 times. All 1,000 are identical for the first 102 tokens. At the 103rd they split: 992 continue "Queens, New York" and 8 continue "New York City". With batch-invariant kernels, all 1,000 are identical.</p>
 
-<p>The price, measured on a smaller model: 1,000 sequences of about 100 tokens took 26 seconds with the default set-up, 55 seconds with an unoptimised deterministic mode, and 42 seconds with an improved attention kernel. That is 2.1 times and 1.6 times the default (our division). The authors say they put little effort into optimisation and that the 42 seconds is not their ceiling. A further experiment, on reinforcement learning, shows that when the sampler and the trainer differ numerically, on-policy training silently becomes off-policy and the reward can collapse; with bit-identical sampling and training the divergence between the two stays at zero.</p>
+<p>The price, measured on a smaller model: 1,000 sequences of about 100 tokens took 26 seconds by default, 55 seconds with an unoptimised deterministic mode, and 42 seconds with an improved attention kernel. That is 2.1 times and 1.6 times the default (our division), and the authors say they put little effort into optimisation.</p>
 
-<h3>What it does not show</h3>
-
-<p>Be exact about this, because the post is widely cited for more than it tests. It is one model, one prompt and 1,000 samples, run on an open model with an open-source serving stack (vLLM). It does not test any hosted API, so "this is why the API you use is nondeterministic" is the post's argument, and not its measurement. It measures no benchmark accuracy, so it does not say how often a changed token changes a right answer to a wrong one. It reports one speed configuration. The result is also not portable: a different GPU or library version may give a different but still deterministic value. The fix makes sampling reproducible for identical inputs on identical software and hardware; the post does not claim, and could not, that it makes a model right. And its authors reject treating nondeterminism as unavoidable noise: "We reject this defeatism."</p>
-
-<p>A follow-up from January 2026 (LLM-42) argues that batch-invariant kernels tie determinism to kernel design and add a fixed overhead, and proposes verified speculation instead; a 2025 paper by Yuan and colleagues reports that changing batch size, GPU count or GPU type changes greedy outputs, especially for reasoning models. Both were read at the level of abstracts and summaries only here, so treat their numbers as unchecked. We found no rebuttal of the main claim.</p>
+<p>The post is widely cited for more than it tests. It is one model, one prompt and 1,000 samples, on an open model with an open-source serving stack (vLLM). It tests no hosted API, so "this is why the API you use is nondeterministic" is its argument, not its measurement. It measures no benchmark accuracy, reports one speed configuration, and is not portable: a different GPU or library version may give a different but still deterministic value. The fix makes sampling reproducible for identical inputs on identical software and hardware, and does not make a model right. Its authors reject treating nondeterminism as unavoidable noise: "We reject this defeatism."</p>
 
 <h2 id="level3">Level 3: the service and its settings</h2>
 
-<p>Most people do not run the kernels. They call an API, and the API's contract is what a setting such as <code>temperature=0</code> promises. The question "what does that actually buy you?" was asked, systematically, by Atil and colleagues (arXiv 2408.04667, first posted August 2024; published at the Eval4NLP workshop in 2025 with the title extended to "...System Settings in Hosted Environments").</p>
+<p>Most people call an API and rely on what <code>temperature=0</code> promises. Atil and colleagues asked what that buys, systematically (arXiv 2408.04667, first posted August 2024; published at the Eval4NLP workshop in 2025 as "...System Settings in Hosted Environments").</p>
 
-<h3>The design</h3>
+<h3>The design and the metrics</h3>
 
-<p>Five models: GPT-3.5 Turbo and GPT-4o through one provider's API, and Llama-3-70B-Instruct, Llama-3-8B-Instruct and Mixtral-8x7B-Instruct through another. Eight tasks, four drawn at random from each of two multiple-choice benchmarks (BBH and MMLU), from 100 to 282 questions each. Zero-shot and few-shot. Temperature 0, top-p 1, a fixed seed, no chain of thought. Each of the 80 conditions was run <strong>ten times</strong> on identical inputs. The published version says the runs were done in February 2025.</p>
-
-<p>Their metrics are worth borrowing. For one condition and N runs:</p>
+<p>Five models: GPT-3.5 Turbo and GPT-4o through one provider's API, and Llama-3-70B-Instruct, Llama-3-8B-Instruct and Mixtral-8x7B-Instruct through another. Eight tasks, four drawn at random from each of two multiple-choice benchmarks (BBH and MMLU), from 100 to 282 questions each. Zero-shot and few-shot, at temperature 0, top-p 1 and a fixed seed, with no chain of thought. Each of the 80 conditions was run <strong>ten times</strong> on identical inputs; the published version says the runs were done in February 2025. Their metrics are worth borrowing:</p>
 
 <ul>
-  <li><strong>TARr@N</strong>, total agreement rate on raw output: the share of questions for which all N runs produced the <em>identical string</em>.</li>
-  <li><strong>TARa@N</strong>, the same on parsed answers: the share for which all N runs gave the same final answer, however phrased.</li>
-  <li><strong>BestAcc and WorstAcc</strong>: accuracy if each question is scored correct when <em>any</em> run got it right, and accuracy if it is scored incorrect when <em>any</em> run got it wrong.</li>
-  <li><strong>Max-min accuracy difference</strong>: the largest minus the smallest accuracy among the N runs actually made. This is not the same thing as BestAcc minus WorstAcc.</li>
+  <li><strong>TARr@N and TARa@N</strong>, total agreement rate on raw output and on parsed answers: the share of questions for which all N runs gave the identical string, or the same final answer however phrased.</li>
+  <li><strong>BestAcc and WorstAcc</strong>: accuracy if a question counts as correct when <em>any</em> run got it right, and accuracy if it counts as incorrect when <em>any</em> run got it wrong.</li>
+  <li><strong>Max-min accuracy difference</strong>: the largest minus the smallest accuracy among the N runs actually made. This is not BestAcc minus WorstAcc.</li>
 </ul>
 
 <h3>The results</h3>
 
 <!--fig:atil-dumbbell-->
 
-<p>The headline: accuracy varied by up to 15 percentage points across runs on some conditions, and the gap between best-possible and worst-possible accuracy reached about 70 points (72 in the paper's table). The arXiv abstract says: "None of the LLMs consistently delivers repeatable accuracy across all tasks, much less identical output strings." Some specifics from the paper's few-shot table, where each cell is one model on one task over ten runs:</p>
+<p>Accuracy varied by up to 15 percentage points across runs on some conditions, and the gap between best-possible and worst-possible accuracy reached about 70 points (72 in the paper's table). The arXiv abstract says: "None of the LLMs consistently delivers repeatable accuracy across all tasks, much less identical output strings." From the paper's few-shot table, where each cell is one model on one task over ten runs:</p>
 
 <table class="tbl">
   <thead><tr><th>Model and task</th><th>Best / median / worst accuracy</th><th>Same answer all 10 runs</th><th>Same string all 10 runs</th></tr></thead>
@@ -93,40 +83,34 @@ print(0.1 + (1e20 - 1e20))   # 0.1</code></pre>
     <tr><td>GPT-4o, college maths</td><td>88.0 / 69.0 / 44.0</td><td>50.0%</td><td>0.0%</td></tr>
     <tr><td>Llama-3-70B, college maths</td><td>85.0 / 54.5 / 22.0</td><td>25.0%</td><td>0.0%</td></tr>
     <tr><td>Mixtral-8x7B, college maths</td><td>75.0 / 31.5 / 3.0</td><td>7.0%</td><td>0.0%</td></tr>
-    <tr><td>Llama-3-8B, college maths</td><td>50.0 / 22.5 / 4.0</td><td>22.0%</td><td>0.0%</td></tr>
-    <tr><td>GPT-3.5, college maths</td><td>39.0 / 38.0 / 34.0</td><td>89.0%</td><td>76.0%</td></tr>
     <tr><td>GPT-4o, navigation</td><td>98.8 / 98.8 / 98.4</td><td>99.6%</td><td>46.0%</td></tr>
     <tr><td>GPT-4o, ruin names</td><td>93.2 / 90.8 / 88.4</td><td>95.2%</td><td>0.0%</td></tr>
   </tbody>
 </table>
 
-<p>Three things to read off it. <strong>The headline is an extreme, not a typical value.</strong> The 70-point gap is a Best-minus-Worst figure, and the paper's own example is one weak model on one hard task (the paper's discussion quotes a 72-point example for Mixtral on college maths, 75% minus 3%, and calls it a max-min difference, which by the paper's own definition it is not). Most cells are far tamer: navigation barely moves. <strong>String agreement and answer agreement are different things.</strong> GPT-4o on ruin names has the same answer in 95.2% of questions across ten runs and the same string in 0.0%. A parser sees one number and a text diff sees noise, and which you care about depends on what reads the output. <strong>The instability is uneven.</strong> It is worst where the model is least sure (maths, accounting), and the authors find that longer outputs are less stable and that more accurate models are more stable on multiple-choice tasks.</p>
+<p>Three readings. <strong>The headline is an extreme.</strong> The 70-point gap is a Best-minus-Worst figure from one weak model on one hard task (the paper's discussion calls a 72-point Mixtral example a max-min difference, which by its own definition it is not). Most cells are far tamer: navigation barely moves. <strong>String agreement and answer agreement differ.</strong> GPT-4o on ruin names has the same answer in 95.2% of questions across ten runs and the same string in 0.0%. A parser sees one number and a text diff sees noise. <strong>The instability is uneven.</strong> It is worst where the model is least sure (maths, accounting), and the authors find longer outputs less stable and more accurate models more stable on multiple-choice tasks.</p>
 
-<h3>What is not known</h3>
+<h3>What is not known, and drift</h3>
 
-<p>The paper does not identify the mechanism. The authors say, of closed models behind APIs, that they "can only speculate". Their speculation is serving optimisations such as continuous batching and chunked prefill, and, in the published version, input buffers shared across jobs. Their one piece of evidence is a smaller model run on their own GPUs without optimisation, which was deterministic; it is one sentence in the paper with no data. This is where Level 2 and Level 3 meet: the batching story in the Thinking Machines post is a natural explanation for what Atil et al. measured, and the Atil paper does not test it and predates the post.</p>
+<p>The paper does not identify the mechanism. Of closed models behind APIs, the authors say they "can only speculate": serving optimisations such as continuous batching and chunked prefill and, in the published version, input buffers shared across jobs. Their one piece of evidence is a smaller model on their own GPUs without optimisation, which was deterministic, in one sentence with no data. The batching story in the Thinking Machines post is a natural explanation for what Atil et al. measured, but the paper does not test it and predates the post. It covers eight multiple-choice tasks, no generation tasks and no agents. Its advice is modest and right: report maximum and minimum scores across runs, expect instability to reorder a leaderboard, and use regression testing that tolerates variability instead of exact-match unit tests.</p>
 
-<p>Read the limits before you quote it. It is eight multiple-choice tasks with no chain of thought, no generation tasks and no agents. Ten runs per condition. A single month, on hosted services whose back ends change. The answer-parsing is hard-coded. Nothing in it says what an <em>agent</em> would do. Its practical advice is modest and right: report maximum and minimum scores across runs, expect instability to change a leaderboard's order, and know that exact-match unit tests of AI functions have limited use, so use regression testing that tolerates variability. Part 5 picks that up.</p>
-
-<h3>The service changes under you</h3>
-
-<p>Three of the eight guides add a Level 3 effect that is not randomness in the strict sense. Microsoft's example is a score of 90% on Monday and 50% on Friday with the same extension: something in the environment changed, a model update, a harness change, an extension that updated itself. Hugging Face notes that providers serving the same open-weight model differ in quantisation and context limits, so a model name does not identify a model: pin the provider and record it. Its example of pinning moved one model from 11 of 24 to 13 of 24, which is no bigger than its own repeat of the default run (10 of 24 against 11), so the provider is a plausible cause and not a demonstrated one. And "AI Agents That Matter" notes that a retry at temperature 0 can still succeed, because language models are not deterministic even there, so the retry baseline it uses is not a degenerate one. Whatever randomness a setting removes, drift puts back.</p>
+<p>Three of the eight guides add a Level 3 effect that is not randomness in the strict sense. Microsoft's example is 90% on Monday and 50% on Friday with the same extension: a model update, a harness change, an extension that updated itself. Hugging Face notes that providers serving the same open-weight model differ in quantisation and context limits, so a model name does not identify a model: pin the provider. Its pinning example moved one model from 11 of 24 to 13 of 24, no bigger than its own repeat of the default run, so the provider is a plausible cause and not a demonstrated one. And "AI Agents That Matter" notes that a retry at temperature 0 can still succeed, because language models are not deterministic even there. Whatever randomness a setting removes, drift puts back.</p>
 
 <h2 id="level4">Level 4: the loop</h2>
 
-<p>An agent is the thing that turns Levels 1 to 3 into a tree. At every step it emits a token sequence that selects a tool, the tool returns something, and the result becomes part of the next input. A difference in the 103rd token of a text completion is a difference in a paragraph. A difference in the token that selects a tool is a different future.</p>
+<p>An agent turns Levels 1 to 3 into a tree. At every step it emits tokens that select a tool, the tool returns something, and the result becomes part of the next input. A difference in the 103rd token of a text completion is a difference in a paragraph. A difference in the token that selects a tool is a different future.</p>
 
-<p>Two quantities decide how far the divergence travels. The first is the <strong>chance that a given step differs</strong>, which is Levels 1 to 3. The second is <strong>whether a difference at a step matters</strong>, which is the agent and the environment. Many differences do not: if the tool call is the same and only the wording of the commentary changes, the future is the same. That is Atil's gap between string agreement and answer agreement, one level up, and the metric an agent evaluator needs is agreement of <em>actions</em>.</p>
+<p>Two quantities decide how far the divergence travels: the <strong>chance that a step differs</strong> (Levels 1 to 3), and <strong>whether the difference matters</strong> (the agent and the environment). If the tool call is the same and only the commentary's wording changes, the future is the same. That is Atil's gap between string and answer agreement, one level up, and the metric an agent evaluator needs is agreement of <em>actions</em>.</p>
 
 <!--fig:compounding-->
 
-<p>If each step independently has a chance &epsilon; of taking a different consequential action from a repeat of the run, the chance that two runs agree for T steps is (1 &minus; &epsilon;)<sup>T</sup>. At 1% per step and 100 steps that is 37%, and at 5% per step, 0.6% (computed). That model has two honest weaknesses: steps are not independent, and the divergence chance is not constant, so it shows the shape of the compounding and nothing about any particular agent. The same arithmetic is in Atil et al.'s version 5, as an example: a dialogue system with four classifiers, each stable 95% of the time, is stable 0.95<sup>4</sup> = 81% of the time, before counting any of their errors.</p>
+<p>If each step independently has a chance &epsilon; of a different consequential action on a repeat, two runs agree for T steps with probability (1 &minus; &epsilon;)<sup>T</sup>. At 1% per step and 100 steps that is 37%, and at 5% per step, 0.6% (computed). Steps are not independent and the chance is not constant, so this shows the shape of the compounding and nothing about any particular agent. The same arithmetic appears in Atil et al.'s version 5: a dialogue system with four classifiers, each stable 95% of the time, is stable 0.95<sup>4</sup> = 81% of the time, before counting any of their errors.</p>
 
-<p>The empirical evidence for Level 4 is the repeated-run results of the agent benchmarks, and it has a feature worth pausing on. τ-bench, which Part 5 covers, runs its agent at temperature 0 and its simulated user at temperature 1, so the user's side is random on purpose. τ²-bench reports a temperature of 0 for its calls, "to promote deterministic outputs", and still the fraction of tasks passed in all four trials is well below the fraction passed in one: for gpt-4.1 on retail, from 74% in one trial to 53% when all four must pass. Setting temperature 0 did not make the loop deterministic. Hugging Face's trace-reading found a behaviour, 19 of 24 attempts declaring the task complete in the first response, that the score alone hid, and the Anthropic guide reports a model reading git history left over from an earlier trial: environment state that persists across trials is a Level 4 source of non-independence, and it inflates scores as well as noise.</p>
+<p>The empirical evidence is the repeated-run results of agent benchmarks. τ-bench, which Part 5 covers, runs its agent at temperature 0 and its simulated user at temperature 1, so the user's side is random on purpose. τ²-bench reports a temperature of 0 for its calls, "to promote deterministic outputs", and still the fraction of tasks passed in all four trials is well below the fraction passed in one: for gpt-4.1 on retail, from 74% in one trial to 53% when all four must pass. Temperature 0 did not make the loop deterministic. Environment state that persists across trials is a further Level 4 source of non-independence: the Anthropic guide reports a model reading git history left over from an earlier trial, which inflates scores as well as noise.</p>
 
 <h2 id="measure">Measuring it on your own agent</h2>
 
-<p>The papers measure other people's models on other people's tasks. What decides your eval design is the figure for <em>your</em> agent, at <em>your</em> settings, and it takes an afternoon. Run each of a few dozen tasks n times (five is a start) and keep, for each run, the raw text, the sequence of tool calls and the outcome. Then compute agreement at each level over pairs of runs:</p>
+<p>What decides your eval design is the figure for <em>your</em> agent at <em>your</em> settings, and it takes an afternoon. Run each of a few dozen tasks n times (five is a start) and keep, per run, the raw text, the sequence of tool calls and the outcome. Then compute agreement over pairs of runs:</p>
 
 <pre class="code"><code>def agreement(runs):
     """runs: one dict per run of the same task: {"text": ..., "tools": [...], "outcome": ...}"""
@@ -135,20 +119,22 @@ print(0.1 + (1e20 - 1e20))   # 0.1</code></pre>
     share = lambda key: sum(runs[i][key] == runs[j][key] for i, j in pairs) / len(pairs)
     return {"text": share("text"), "tool sequence": share("tools"), "outcome": share("outcome")}</code></pre>
 
-<p>Pairs, and not "all identical", so that one odd run does not zero the number. On four made-up runs of a refund task, in which three issue the refund, by two different routes, and one gives up, the text agrees on 1 pair in 6, the tool sequence on 1 in 6, and the outcome on 3 in 6 (illustrative). Three numbers that look alike on the surface and mean different things: the first tells you whether snapshot tests are viable (they almost never are), the second whether a trajectory check is viable, and the third how many runs a pass rate needs.</p>
-
-<p>Then the decisions follow:</p>
+<p>Pairs, not "all identical", so that one odd run does not zero the number. On four made-up runs of a refund task, in which three issue the refund, by two different routes, and one gives up, the text agrees on 1 pair in 6, the tool sequence on 1 in 6, and the outcome on 3 in 6 (illustrative). The first number says whether snapshot tests are viable, the second whether a trajectory check is, and the third how many runs a pass rate needs. Then:</p>
 
 <ul>
-  <li><strong>Treat a run as a draw.</strong> One run tells you one point of a distribution. The number of runs is set by the outcome agreement, not by a rule of five.</li>
-  <li><strong>Log what you need to find the level.</strong> Raw strings, parsed answers, tool-call sequences, model identifier, provider, the harness and tool versions and the time. Microsoft's "pin the environment" and Hugging Face's "pin one provider" are the same advice.</li>
+  <li><strong>Treat a run as a draw.</strong> The number of runs is set by the outcome agreement, not by a rule of five.</li>
+  <li><strong>Log what you need to find the level:</strong> raw strings, parsed answers, tool-call sequences, model identifier, provider, harness and tool versions, and the time. Microsoft's "pin the environment" and Hugging Face's "pin one provider" are the same advice.</li>
   <li><strong>Do not rely on temperature 0 or a seed.</strong> They remove one source of randomness at Level 3 and none at Levels 1, 2 and 4 that you control.</li>
-  <li><strong>Make what can be deterministic, deterministic.</strong> A tool's parser, a schema validator, the part of the pipeline that is plain code: those are functions, and they can be tested as functions. That is the whole of Part 5's first answer.</li>
-  <li><strong>If you self-host and need reproducible debugging,</strong> batch-invariant kernels exist and cost, in the one measurement made, about 1.6 to 2.1 times the time. They give you the same output for the same software and hardware, which is exactly what a bug report needs and exactly not what an evaluation of a production endpoint measures.</li>
+  <li><strong>Make what can be deterministic, deterministic.</strong> A tool's parser, a schema validator, the plain-code parts of the pipeline are functions and can be tested as functions.</li>
+  <li><strong>If you self-host and need reproducible debugging,</strong> batch-invariant kernels cost, in the one measurement made, about 1.6 to 2.1 times the time. They give the same output for the same software and hardware, which is what a bug report needs and not what an evaluation of a production endpoint measures.</li>
 </ul>
 
 <h2 id="next">What this means</h2>
 
 <p>The floor of an eval is not zero noise. Level 1 is real but invisible at the level of decisions. Level 2 is invisible to the user and visible in the output: 80 distinct completions from 1,000 identical requests. Level 3 is measured at the API boundary at up to 15 points of accuracy spread, on some tasks and models. Level 4 multiplies whatever the lower levels leave, in proportion to the number of consequential steps.</p>
 
-<p>None of it makes evals impossible. It makes them statistics: the object being measured is a distribution of trajectories, the score is an estimate with a width, and the width is a cost you choose. The next post takes the vocabulary of software testing, one term at a time, and says which parts survive, which bend and which collapse: <a href="/blog/agent-evals-what-survives-of-testing/">Part 5: What survives of software testing.</a></p>
+<p>None of it makes evals impossible. It makes them statistics: the object measured is a distribution of trajectories, the score is an estimate with a width, and the width is a cost you choose. The next post takes the vocabulary of software testing, one term at a time, and says which parts survive, which bend and which collapse.</p>
+
+<h2 id="related">Related material</h2>
+
+<p><a href="/blog/agent-evals-the-map/">Part 1</a> sets out what the eight guides share and omit. <a href="/blog/agent-evals-what-survives-of-testing/">Part 5: What survives of software testing</a> picks up the repeated-run results and the pass^k idea.</p>

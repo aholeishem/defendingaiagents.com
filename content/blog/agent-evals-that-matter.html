@@ -10,47 +10,45 @@
   </ol>
 </div>
 
-<p>Five posts have been about measuring an agent properly: reading traces, checking the grader, running more than once, reporting a distribution. Suppose you do all of it. You are still exposed to a different kind of error, which is not noise but <em>framing</em>: measuring the wrong thing, on the wrong set, against the wrong baseline, and publishing a number nobody else can reproduce. "AI Agents That Matter" (Kapoor, Stroebl, Siegel, Nadgir and Narayanan, Princeton, 2024; published in TMLR in 2025) is the paper that catalogued those errors for agent benchmarks. It is the right place to end the series because it asks what the scores are <em>for</em>. Its findings, in the order below, are: accuracy without cost misleads (and cost can be optimised jointly), model builders and agent users need different benchmarks, holdouts decide what a score means, and almost nobody can reproduce the leaderboard.</p>
+<p>Parts 1 to 5 were about measuring an agent properly. This last part is about a different error, which is not noise but framing: the wrong metric, the wrong test set, the wrong baseline, and a number nobody else can reproduce. "AI Agents That Matter" (Kapoor, Stroebl, Siegel, Nadgir and Narayanan, Princeton, 2024; TMLR 2025) catalogued these errors for agent benchmarks. Its findings, in order: accuracy without cost misleads, benchmarks for model builders and for agent users differ, holdouts decide what a score means, and almost nobody can reproduce the leaderboard. The paper's models and prices are from April and May 2024, so its dollar figures are not current; the structure of the argument is what has aged well.</p>
 
-<p>The paper is from mid-2024, and the models and prices in it are from April and May of that year. The dollar figures below are not current. The structure of the argument is the part that has aged well, and it explains why a field with eight good guides still publishes numbers that do not travel.</p>
+<h2 id="cost">Cost: the axis accuracy leaves out</h2>
 
-<h2 id="cost">Accuracy is unbounded in compute</h2>
+<h3 id="unbounded">Accuracy is unbounded in compute</h3>
 
-<p>The first finding is a one-line observation with large consequences. Accuracy on a checkable task can be bought with compute: call the model again, take a majority vote, retry until the unit tests pass. The paper cites AlphaCode, whose solve rate rose from near zero in a zero-shot setting to over 15% with a thousand retries and over 30% with a million. If there is, in the authors' phrase, "seemingly no limit" to the compute that can buy accuracy, then a leaderboard that ranks by accuracy alone ranks <em>spending</em>. It will reward an agent that makes forty calls over one that makes two, and the reader will conclude that the forty-call design is clever.</p>
+<p>On a checkable task, accuracy can be bought with compute: call the model again, take a majority vote, retry until the unit tests pass. The paper cites AlphaCode, whose solve rate rose from near zero in a zero-shot setting to over 15% with a thousand retries and over 30% with a million. If there is, in the authors' phrase, "seemingly no limit" to what compute can buy, a leaderboard ranked by accuracy alone ranks <em>spending</em>. This is <a href="/blog/agent-evals-what-survives-of-testing/">pass@k from Part 5</a> seen from the cost side: a "retry until green" agent is a pass@k system with a verifier. A fair comparison puts the budget on the axis.</p>
 
-<p>This is the same statistical object as <a href="/blog/agent-evals-what-survives-of-testing/">pass@k from Part 5</a>, seen from the cost side. A "retry until green" agent is a pass@k system with a verifier, and its accuracy is a function of k. A fair comparison puts the budget on the axis.</p>
-
-<h3>The HumanEval experiment</h3>
+<h3 id="humaneval">The HumanEval experiment</h3>
 
 <p>The authors took the public agents then near the top of the HumanEval coding leaderboard (LDB, LATS, Reflexion), re-ran them five times each, and added deliberately dull baselines.</p>
 
 <ul>
-  <li><strong>Retry:</strong> call the model at temperature 0, up to five times, stopping as soon as the problem's example tests pass. (The authors' reason: models are not deterministic even at temperature 0, which Part 4 spent a post on.)</li>
+  <li><strong>Retry:</strong> call the model at temperature 0, up to five times, stopping as soon as the problem's example tests pass.</li>
   <li><strong>Warming:</strong> the same, with the temperature rising across attempts (0, then 0.3, then 0.5).</li>
   <li><strong>Escalation:</strong> start with a cheap model and move to a stronger one on failure: Llama-3-8B, then GPT-3.5, then Llama-3-70B, then GPT-4 Turbo.</li>
 </ul>
 
 <!--fig:pareto-humaneval-->
 
-<p>The figure plots the paper's Table A1: mean accuracy against mean total cost over the 164 problems, five runs each, April 2024 prices. The result in three numbers:</p>
+<p>The figure plots the paper's Table A1: mean accuracy against mean total cost over the 164 problems, five runs each, April 2024 prices.</p>
 
 <ul>
-  <li><strong>Warming with GPT-4</strong> scores 93.2% at $2.45. The most accurate complex agent in the table, LDB with GPT-4 as debugger, scores 93.3% at $6.36. The five-run ranges (minimum to maximum, 92.1 to 93.9 against 92.1 to 94.5) overlap almost entirely.</li>
+  <li><strong>Warming with GPT-4</strong> scores 93.2% at $2.45. The most accurate complex agent, LDB with GPT-4 as debugger, scores 93.3% at $6.36. The five-run ranges (92.1 to 93.9 against 92.1 to 94.5) overlap almost entirely.</li>
   <li><strong>LATS with GPT-4</strong> scores 88.0% at $134.50, about 55 times the cost of warming (computed from the table) for a lower mean.</li>
   <li><strong>Escalation</strong> scores 85.0% at $0.27, more accurate than LDB with GPT-3.5 (80.2%) at less than half the cost ($0.63).</li>
 </ul>
 
-<p>The paper's reading is that the belief that planning, reflection and debugging drive the gains is, on this benchmark, untested: the authors say they know of no paper that compared its HumanEval agent with retry, warming or escalation, and they conclude that whether such methods help "remains open". They are careful about the limit: HumanEval is easy, and these techniques may still pay on harder tasks such as SWE-bench. The result is that on one benchmark the simple baselines sat on the frontier, not that complex agents never help. A re-run with June 2023 models and prices gave a similar picture (warming at 90.6% for $3.88, LATS with GPT-4 at 83.5% for $360).</p>
+<p>The authors say they know of no paper that compared its HumanEval agent with retry, warming or escalation, so whether planning, reflection and debugging drive the gains is untested; they conclude it "remains open". The limit is theirs too: HumanEval is easy, and these techniques may still pay on harder tasks such as SWE-bench. The result is that on one benchmark the simple baselines sat on the frontier, not that complex agents never help.</p>
 
-<p>Two details are worth taking from the method. First, the frontier is drawn as the <em>convex</em> set of non-dominated points, because you can mix two agents at random, with probability <em>p</em> for one and 1 &minus; <em>p</em> for the other, and land anywhere on the line between them; a point below that line is beaten by a lottery. Zero-shot GPT-4 (89.6% at $1.93) is under the line for exactly this reason. Second, retry works only when the agent can <em>check</em> its answer, here with the example tests supplied with each problem. That makes it a legitimate agent design for coding and an unavailable one for tasks with no cheap verifier, which is a sorting criterion worth stating in any eval report: does the deployed agent have the verifier the benchmark agent had?</p>
+<p>Two details of the method matter. The frontier is the <em>convex</em> set of non-dominated points, because you can mix two agents at random, with probability <em>p</em> for one and 1 &minus; <em>p</em> for the other, and land anywhere on the line between them; zero-shot GPT-4 (89.6% at $1.93) is under the line for exactly this reason. And retry works only when the agent can <em>check</em> its answer, here with the example tests supplied with each problem. That makes it a legitimate design for coding and an unavailable one for tasks with no cheap verifier, so any eval report should say whether the deployed agent has the verifier the benchmark agent had.</p>
 
-<h3>Cost is also what repeated runs cost</h3>
+<h3 id="repeat-cost">Repeated runs cost money too</h3>
 
-<p>The paper makes a point that connects back to Part 5. Most agent papers report one run because runs are expensive, and expensive runs mean no error bars. Its example: capping SWE-agent at $4 per task implies over $8,000 for a single full SWE-bench pass. Five repeats, the number Part 5 and the Microsoft guide settle on, would be over $40,000 (my multiplication). The τ-bench authors' own figure for one trial on the retail domain was about $200 with the models of the time. An evaluation budget is therefore a variable you choose, and the order of the choices is the one from Part 5: tasks first, then about five runs each, then stop.</p>
+<p>Most agent papers report one run because runs are expensive, and that means no error bars. The paper's example: capping SWE-agent at $4 per task implies over $8,000 for a single full SWE-bench pass. Five repeats, the number Part 5 settles on, would be over $40,000 (my multiplication). The τ-bench authors' own figure for one trial on the retail domain was about $200 with the models of the time. An evaluation budget is a variable you choose, in the order from Part 5: tasks first, then about five runs each, then stop.</p>
 
-<h2 id="joint">Spend once to save at every call</h2>
+<h3 id="joint">Spend once to save at every call</h3>
 
-<p>The second finding turns cost from a constraint into a design dimension. Total cost has a <strong>fixed</strong> part (tuning prompts and hyperparameters once) and a <strong>variable</strong> part (tokens on every run). For an agent that will run millions of times, spending more on the fixed part can pay for itself. The authors tested this on a two-hop retrieval task (HotPotQA) with the DSPy framework, adding a multi-objective search (Optuna) over per-module temperature, number of few-shot examples, which examples, and whether to include formatting instructions, with accuracy and cost both in the objective.</p>
+<p>Total cost has a <strong>fixed</strong> part (tuning prompts and hyperparameters once) and a <strong>variable</strong> part (tokens on every run). For an agent that will run millions of times, more fixed spend can pay for itself. The authors tested this on a two-hop retrieval task (HotPotQA) with the DSPy framework, adding a multi-objective search (Optuna) over per-module temperature, number and choice of few-shot examples, and whether to include formatting instructions, with accuracy and cost both in the objective.</p>
 
 <table class="tbl plain">
   <thead><tr><th>Model</th><th>Design</th><th>Accuracy</th><th>Variable cost per 100 runs</th><th>Fixed cost</th></tr></thead>
@@ -62,23 +60,23 @@
   </tbody>
 </table>
 
-<p>The authors report 53% lower variable cost for GPT-3.5 and 41% for Llama-3-70B at similar accuracy, and an extra fixed cost that is repaid after roughly thirteen hundred tasks. A caution from the table: on Llama the joint-optimised design is slightly <em>less</em> accurate than few-shot (0.601 against 0.622), so "similar" holds within the run-to-run ranges and not strictly. The authors flag this as a first illustration and expect more elaborate methods to do better. For an eval author the lesson is about what a report should contain: a single accuracy figure cannot distinguish these designs, and a pair of numbers (accuracy, cost per task, with the tuning cost stated) can.</p>
+<p>The authors report 53% lower variable cost for GPT-3.5 and 41% for Llama-3-70B at similar accuracy, and an extra fixed cost repaid after roughly thirteen hundred tasks. On Llama the joint design is slightly <em>less</em> accurate (0.601 against 0.622), so "similar" holds within the run-to-run ranges, not strictly. The lesson for an eval report: one accuracy figure cannot distinguish these designs, and a pair (accuracy, cost per task, with the tuning cost stated) can.</p>
 
-<h2 id="downstream">Who is the number for?</h2>
+<h2 id="downstream">Who the number is for</h2>
 
-<p>The third finding is the least technical and probably the most useful. A benchmark can ask two different questions. A <strong>model evaluation</strong> asks a scientific question for researchers: which model is better at this? There, dollar cost is a poor axis (prices change, economies of scale differ), and proxies such as parameter count or training compute are used. A <strong>downstream evaluation</strong> asks an engineering or procurement question: which should I put in my product? There, dollar cost is the quantity of interest and proxies mislead. The paper's example: Mistral's Mixtral 8x22B announcement used active parameters as a stand-in for cost, while in mid-2024 Mixtral 8x7B cost twice as much as Llama 2 13B on one inference provider. The recommendation is to publish token counts next to dollars, so that a reader can recompute with today's prices.</p>
+<p>A <strong>model evaluation</strong> asks a scientific question for researchers: which model is better at this? There, dollar cost is a poor axis (prices change, economies of scale differ), and proxies such as parameter count are used. A <strong>downstream evaluation</strong> asks a procurement question: which should I put in my product? There, dollar cost is the quantity of interest and proxies mislead. The paper's example: Mistral's Mixtral 8x22B announcement used active parameters as a stand-in for cost, while in mid-2024 Mixtral 8x7B cost twice as much as Llama 2 13B on one inference provider. The recommendation is to publish token counts next to dollars, so readers can recompute with today's prices.</p>
 
-<p>The authors illustrate with NovelQA, a long-novel question-answering benchmark. NovelQA asks all questions about a novel in one go right after loading it. That suits a model evaluation, but a chat product answers one question at a time, and re-reads the book (or retrieves from it) for each. Re-running the multiple-choice subset with GPT-4 gave nearly identical accuracy for retrieval (67.89%) and for putting the whole novel in context (67.81%), and very different per-question costs in the realistic setting: $0.051 for retrieval and $1.115 for full context, a ratio of about 22 (their figures, May 2024 prices). In the benchmark's own batch setting the gap was only about two-fold, so the benchmark's design hid an order of magnitude from anyone choosing between the two. A caveat from the authors: NovelQA was run once, because of cost, so those accuracies come with no interval.</p>
+<p>The illustration is NovelQA, a long-novel question-answering benchmark that asks all questions about a novel in one go. That suits a model evaluation, but a chat product answers one question at a time. Re-running the multiple-choice subset with GPT-4 gave nearly identical accuracy for retrieval (67.89%) and for putting the whole novel in context (67.81%), and very different per-question costs in the realistic setting: $0.051 for retrieval and $1.115 for full context, a ratio of about 22 (their figures, May 2024 prices). In the benchmark's own batch setting the gap was only about two-fold, so its design hid an order of magnitude from anyone choosing between the two. NovelQA was run once, because of cost, so those accuracies come with no interval.</p>
 
-<p>For this series that is the question to ask of any eval before building on it: <em>whose decision does this score inform?</em> A gate in your CI answers a downstream question about your agent on your tasks. A public leaderboard answers a model question about someone else's. The same number serves one and misleads the other.</p>
+<p>The question to ask of any eval before building on it is <em>whose decision does this score inform?</em> A gate in your CI answers a downstream question about your agent on your tasks. A public leaderboard answers a model question about someone else's. The same number serves one and misleads the other.</p>
 
 <h2 id="holdouts">Holdouts decide what a score means</h2>
 
-<p>The fourth finding concerns the test set. Machine-learning practice has a rule that it must not be the training set. For models the usual failure is accidental contamination. For agents it can be deliberate and structural, because the developer can write the benchmark's quirks into the agent. The paper's sharpest sentence is that a lookup table can score 100% on many agent benchmarks. Agent benchmarks are small, often a few hundred tasks, and in that regime the distance from "tuned on the tasks" to "memorised the tasks" is short.</p>
+<p>For models the usual failure is accidental contamination. For agents it can be deliberate and structural, because the developer can write the benchmark's quirks into the agent. The paper's sharpest sentence is that a lookup table can score 100% on many agent benchmarks. Agent benchmarks are small, often a few hundred tasks, and in that regime the distance from "tuned on the tasks" to "memorised the tasks" is short.</p>
 
 <!--fig:holdout-levels-->
 
-<p>The authors' remedy is to ask how <em>general</em> the agent is claimed to be, and to hold out accordingly. The more general the claim, the more different the held-out set must be:</p>
+<p>The remedy is to ask how <em>general</em> the agent is claimed to be, and to hold out accordingly:</p>
 
 <ul>
   <li><strong>Distribution-specific</strong> (one narrow task): hold out unseen samples from the same distribution.</li>
@@ -87,17 +85,15 @@
   <li><strong>Fully general:</strong> hold out whole <em>domains</em>.</li>
 </ul>
 
-<p>They surveyed 17 agent benchmarks against this scale. Seven had no holdout and no plan for one, and of the ten with a holdout or a stated plan for one, five were at the right level. At the domain-general level, one benchmark in eight had an appropriate holdout, and at the fully general level none of two did. The authors say the levels were their best judgement where the papers were unclear, and that the lack of clarity is itself part of the problem.</p>
+<p>They surveyed 17 agent benchmarks against this scale. Seven had no holdout and no plan for one, and of the ten with a holdout or a stated plan for one, five were at the right level. At the domain-general level, one benchmark in eight had an appropriate holdout, and at the fully general level none of two did. The authors say the levels were their best judgement where the papers were unclear.</p>
 
-<p>Their case study is WebArena (812 tasks over cloned websites such as GitLab and a forum). The agent then at the top of its leaderboard, STeP, scored 35.8%, more than double the best baseline in the WebArena paper. The authors found that it hard-codes policies for the benchmark's specific tasks, for example appending a fixed path to the base URL for tasks on one site's profile pages. The agent's developers had a different goal (composable policies for known tasks), and the paper says plainly that the goal is orthogonal to the benchmark. The harm is to the reader of the leaderboard, who sees 35.8% as evidence about unseen websites. It is evidence about the tasks in the file.</p>
+<p>Their case study is WebArena (812 tasks over cloned websites such as GitLab and a forum). The agent then at the top of its leaderboard, STeP, scored 35.8%, more than double the best baseline in the WebArena paper. The authors found that it hard-codes policies for the benchmark's specific tasks, for example appending a fixed path to the base URL for tasks on one site's profile pages. Its developers had a different goal (composable policies for known tasks), and the paper says plainly that the goal is orthogonal to the benchmark. The harm is to the reader of the leaderboard, who sees 35.8% as evidence about unseen websites when it is evidence about the tasks in the file.</p>
 
-<p>The paper adds that the burden belongs with benchmark builders, not agent builders: keep test sets secret, state the intended generality, check transfer to the real environment where possible. A team evaluating its own agent can apply the same reasoning to its own suite. The tasks you tune the agent on and the tasks you report on should not be the same tasks, and if the agent is supposed to generalise to new customers, the held-out set should be a different customer.</p>
-
-<p>One more observation from the paper, which sits oddly with the rest and is worth keeping: benchmarks assess either a chatbot or a fully autonomous agent and mostly miss the middle, where a human steers or confirms. The authors cite a result in which simple human feedback lifts GPT-4 from 0% to over 86% on a set of hard programming problems. So missing holdouts make agents look <em>better</em> than they are, and missing human-in-the-loop evaluation can make them look worse.</p>
+<p>The paper puts the burden on benchmark builders: keep test sets secret, state the intended generality, check transfer to the real environment. A team evaluating its own agent can apply the same reasoning. The tasks you tune on and the tasks you report on should not be the same tasks, and if the agent is supposed to generalise to new customers, the held-out set should be a different customer.</p>
 
 <h2 id="repro">Can anyone reproduce the leaderboard?</h2>
 
-<p>The last finding is the dullest and the most damning. The authors tried to reproduce the HumanEval results of the agents they compared. Their reproduced accuracies, the mean of five runs, differ from the reported ones in both directions (the table gives six of the seven rows in the paper's Table A7).</p>
+<p>The authors tried to reproduce the HumanEval results of the agents they compared. Their reproduced accuracies, the mean of five runs, differ from the reported ones in both directions (six of the seven rows of the paper's Table A7).</p>
 
 <!--fig:repro-gap-->
 
@@ -113,28 +109,26 @@
   </tbody>
 </table>
 
-<p>The last row is worth a pause. A baseline that the authors measured at 89.6% was reported at 75.0%, which makes a new method's gain look nearly fifteen points larger than it is. The paper traces gaps like this to specific, ordinary causes and says that insufficient standardisation, rather than developer mistakes, is a major contributing factor:</p>
+<p>The last row stands out: a baseline the authors measured at 89.6% was reported at 75.0%, which makes a new method's gain look nearly fifteen points larger than it is. The paper traces gaps like this to ordinary causes and says insufficient standardisation, not developer mistakes, is a major contributing factor:</p>
 
 <ul>
   <li><strong>Unreported subsets.</strong> Reflexion dropped the three problems without example tests, LATS dropped those three and a fourth for an unreported reason, and one scored solutions against only part of the true test set, which accounted for about three points.</li>
-  <li><strong>Evaluation scripts that assume one agent design,</strong> so a new design cannot be dropped in without modification.</li>
-  <li><strong>Repurposed LLM benchmarks.</strong> HumanEval lacks example tests for three of its 164 problems and embeds examples in the docstring, and agents that retry on failing example tests need them.</li>
-  <li><strong>External environments with state.</strong> On WebArena, the forum clone rate-limits requests, so task order matters. The paper found that rate limits affected as many as 30 of 129 forum tasks in one agent's runs, and that a log recorded a reward of 1 for an agent that had correctly said it could not post because of the limit.</li>
+  <li><strong>Evaluation scripts that assume one agent design,</strong> so a new design cannot be dropped in unmodified.</li>
+  <li><strong>Repurposed LLM benchmarks.</strong> HumanEval lacks example tests for three of its 164 problems, and agents that retry on failing example tests need them.</li>
+  <li><strong>External environments with state.</strong> On WebArena, the forum clone rate-limits requests, so task order matters. Rate limits affected as many as 30 of 129 forum tasks in one agent's runs, and a log recorded a reward of 1 for an agent that had correctly said it could not post because of the limit.</li>
   <li><strong>Cost,</strong> which makes error bars rare, so a reported figure usually cannot be told from a lucky run.</li>
-  <li><strong>Bugs.</strong> In one case the code that generated programs for an agent described as using GPT-3.5 had used GPT-4; the authors told the agent's developers, who acknowledged it.</li>
+  <li><strong>Bugs.</strong> In one case the code that generated programs for an agent described as using GPT-3.5 had used GPT-4; the authors told its developers, who acknowledged it.</li>
 </ul>
 
-<p>This list is a checklist for your own evaluation harness as much as for a paper's. The WebArena log example is Part 3's lesson from the other side: a grader that marks the wrong thing right is still a grader that someone should have read.</p>
+<p>This list is a checklist for your own harness as much as for a paper's. The WebArena log is Part 3's lesson from the other side: a grader that marks the wrong thing right is still a grader someone should have read.</p>
 
-<h2 id="what-followed">What the field did next</h2>
+<h3 id="what-followed">What the field did next</h3>
 
-<p>The same group followed the paper with infrastructure. The Holistic Agent Leaderboard (Kapoor, Stroebl and colleagues, ICLR 2026) is described in its listing as a standardised, cost-controlled evaluation harness that runs many models across many benchmarks and releases the logs. I have not read the full paper, so I cite it only as the direction of travel: the recommendations became a harness, and the harness publishes cost next to accuracy.</p>
-
-<p>The agent-evals guides of 2026 absorbed a part of the lesson. Hugging Face's walkthrough runs the reference solution first, tests the grader adversarially, and reports repeated rollouts with a clustered standard error. Anthropic's guide lists cost per task among the baselines to track. Hugging Face discusses held-out items, harness sensitivity and pinning for comparability, but none of the guides I read ties the holdout to the level of generality the agent is claimed to have. That part of the paper looks to me still waiting for adoption.</p>
+<p>The same group followed with the Holistic Agent Leaderboard (Kapoor, Stroebl and colleagues, ICLR 2026), described in its listing as a standardised, cost-controlled harness that runs many models across many benchmarks and releases the logs. I have not read the full paper, so I cite it only as the direction of travel. The 2026 guides absorbed part of the lesson: Hugging Face's walkthrough reports repeated rollouts with a clustered standard error, and Anthropic's guide lists cost per task among the baselines to track. None of the guides I read ties the holdout to the level of generality the agent is claimed to have. That part still looks to me to be waiting for adoption.</p>
 
 <h2 id="protocol">The series in one page</h2>
 
-<p>Five posts ago the question was why eight guides, which all say <em>build evals</em>, leave an engineer with a new instrument and an old vocabulary. The answer is that the old vocabulary assumed a function. An agent is a random variable over trajectories, and every concept in the guides is either a way of reading one trajectory (traces, graders, rubrics) or a way of describing the distribution (repeated runs, pass@k and pass^k, intervals). The papers added where the randomness comes from (Parts 4 and 5), and who the score is for (this post). The result, as a protocol:</p>
+<p>The eight guides of Part 1 all say <em>build evals</em>, and leave an engineer with a new instrument and an old vocabulary. The old vocabulary assumed a function. An agent is a random variable over trajectories, and every concept in the guides is either a way of reading one trajectory (traces, graders, rubrics) or a way of describing the distribution (repeated runs, pass@k and pass^k, intervals). The papers added where the randomness comes from (Parts 4 and 5) and who the score is for (this post). As a protocol:</p>
 
 <!--fig:series-protocol-->
 
@@ -148,7 +142,7 @@
   <li><strong>Compare against dull baselines.</strong> Retry, escalation, the previous build, on the same tasks, with a paired interval. (Parts 5 and 6)</li>
   <li><strong>Hold something out.</strong> Tasks the agent was not tuned on, at the level of generality you claim. (Part 6)</li>
   <li><strong>Make it reproducible.</strong> Pin model and provider versions, state subsets, publish the harness and the counts. (Parts 4 and 6)</li>
-  <li><strong>Say what the number is.</strong> "Passed this time, on this trajectory" becomes a sentence like "passed 68% of runs on 30 tasks, 95% interval 57 to 78, pass^5 of 33%, at $0.31 a task" (68% and 33% come from the simulated suite of Part 5, the interval is a task-level bootstrap of it, and the cost is invented). The infographic's last line, completed.</li>
+  <li><strong>Say what the number is.</strong> For example: "passed 68% of runs on 30 tasks, 95% interval 57 to 78, pass^5 of 33%, at $0.31 a task" (68% and 33% come from the simulated suite of Part 5, the interval is a task-level bootstrap of it, and the cost is invented).</li>
 </ol>
 
-<p>The sentence the infographic from Part 1 ends on is "pass/fail = distributions, not verdicts". The rest of the series is the arithmetic that makes the sentence something you can act on. A single run tells you the agent can pass. Repeated runs tell you how often it will. The cost column tells you whether that is worth buying, the holdout tells you where it applies, and the harness tells the next person whether they would get the same answer.</p>
+<p>Part 1's infographic ends on "pass/fail = distributions, not verdicts". A single run tells you the agent can pass. Repeated runs tell you how often it will. The cost column tells you whether that is worth buying, the holdout tells you where it applies, and the harness tells the next person whether they would get the same answer.</p>
