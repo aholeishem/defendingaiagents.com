@@ -35,6 +35,108 @@ E = html.escape
 # Blog posts, newest first. Every reference carries a link that was checked by hand.
 POSTS = [
     {
+        "slug": 'agent-evals-the-map',
+        "date": "2026-12-16",
+        "canonical": "https://srmalka.com/blog/agent-evals-the-map/",
+        "title": 'The map: eight guides to agent evals, and the gap between them',
+        "dek": 'Eight guides to evaluating agents appeared in 2026. They agree on traces, graders and CI gates. Three of the eight say anything about running the same task twice, and none maps the old testing vocabulary onto a program that gives a different answer each time. Part 1 of 6.',
+        "tags": ['Evaluation', 'Agent evals series'],
+        "refs": [
+            ('Anthropic (Jan 2026). Demystifying evals for AI agents.', 'https://www.anthropic.com/research/demystifying-evals-for-ai-agents'),
+            ('AWS (Feb 2026). Evaluating AI agents: real-world lessons from building agentic systems at Amazon.', 'https://aws.amazon.com/blogs/machine-learning/evaluating-ai-agents-real-world-lessons-from-building-agentic-systems-at-amazon/'),
+            ('LangChain (Mar 2026). How we build evals for Deep Agents.', 'https://www.langchain.com/blog/how-we-build-evals-for-deep-agents'),
+            ('OpenAI (May 2026). Macro evals for agentic systems. Cookbook.', 'https://developers.openai.com/cookbook/examples/partners/macro_evals_for_agentic_systems/macro_evals_for_agentic_systems'),
+            ('Microsoft (Jul 2026). Building AX evals that actually work.', 'https://developer.microsoft.com/blog/building-ax-evals-that-actually-work/'),
+            ('Google (Oct 2026). Evaluating AI agents: moving past the vibe check.', 'https://developers.googleblog.com/en/evaluating-ai-agents-moving-past-the-vibe-check/'),
+            ('Hugging Face (Nov 2026). How to build and maintain an agentic evaluation.', 'https://huggingface.co/blog/agentic-evals'),
+            ('Langfuse. AI agent evaluation: trajectory, tool calls, and task completion.', 'https://langfuse.com/resources/engineering/ai-agent-evaluation'),
+            ("Fisher's exact test. Wikipedia.", 'https://en.wikipedia.org/wiki/Fisher%27s_exact_test'),
+            ('Binomial proportion confidence interval: Wilson score interval. Wikipedia.', 'https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval#Wilson_score_interval'),
+        ],
+    },
+    {
+        "slug": 'agent-evals-from-outcomes-to-traces',
+        "date": "2026-12-16",
+        "canonical": "https://srmalka.com/blog/agent-evals-from-outcomes-to-traces/",
+        "title": 'From the vibe check to the trace: what Anthropic, AWS, LangChain and OpenAI built',
+        "dek": 'Four guides move the unit of evaluation from the final answer to the trace. The arithmetic says why: four steps at 95% each finish cleanly 81% of the time, and an eval that passes 30 of 30 still allows a failure rate of up to one in ten. Part 2 of 6.',
+        "tags": ['Evaluation', 'Agent evals series'],
+        "refs": [
+            ('Anthropic (Jan 2026). Demystifying evals for AI agents.', 'https://www.anthropic.com/research/demystifying-evals-for-ai-agents'),
+            ('AWS (Feb 2026). Evaluating AI agents: real-world lessons from building agentic systems at Amazon.', 'https://aws.amazon.com/blogs/machine-learning/evaluating-ai-agents-real-world-lessons-from-building-agentic-systems-at-amazon/'),
+            ('LangChain (Mar 2026). How we build evals for Deep Agents.', 'https://www.langchain.com/blog/how-we-build-evals-for-deep-agents'),
+            ('OpenAI (May 2026). Macro evals for agentic systems. Cookbook.', 'https://developers.openai.com/cookbook/examples/partners/macro_evals_for_agentic_systems/macro_evals_for_agentic_systems'),
+            ('Rule of three (statistics). Wikipedia.', 'https://en.wikipedia.org/wiki/Rule_of_three_(statistics)'),
+        ],
+    },
+    {
+        "slug": 'agent-evals-who-grades-the-grader',
+        "date": "2026-12-16",
+        "canonical": "https://srmalka.com/blog/agent-evals-who-grades-the-grader/",
+        "title": 'Who grades the grader? Judges, rubrics and gates in four 2026 guides',
+        "dek": 'Microsoft, Google, Hugging Face and Langfuse lean on LLM judges and boolean rubrics. A judge is an instrument, and instruments need calibration: kappa, repeat checks, and a gate whose power you have computed, since an honest 95% agent fails a 95% gate on 20 runs about a quarter of the time. Part 3 of 6.',
+        "tags": ['Evaluation', 'Agent evals series'],
+        "refs": [
+            ('Microsoft (Jul 2026). Building AX evals that actually work.', 'https://developer.microsoft.com/blog/building-ax-evals-that-actually-work/'),
+            ('Google (Oct 2026). Evaluating AI agents: moving past the vibe check.', 'https://developers.googleblog.com/en/evaluating-ai-agents-moving-past-the-vibe-check/'),
+            ('Hugging Face (Nov 2026). How to build and maintain an agentic evaluation.', 'https://huggingface.co/blog/agentic-evals'),
+            ('Langfuse. AI agent evaluation: trajectory, tool calls, and task completion.', 'https://langfuse.com/resources/engineering/ai-agent-evaluation'),
+            ("Cohen's kappa. Wikipedia.", 'https://en.wikipedia.org/wiki/Cohen%27s_kappa'),
+            ('Binomial proportion confidence interval: Wilson score interval. Wikipedia.', 'https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval#Wilson_score_interval'),
+            ('Multiple comparisons problem. Wikipedia.', 'https://en.wikipedia.org/wiki/Multiple_comparisons_problem'),
+            ('Mutation testing. Wikipedia.', 'https://en.wikipedia.org/wiki/Mutation_testing'),
+        ],
+    },
+    {
+        "slug": 'agent-evals-same-input-different-outcomes',
+        "date": "2026-12-16",
+        "canonical": "https://srmalka.com/blog/agent-evals-same-input-different-outcomes/",
+        "title": 'Same input, different outcomes: four levels of non-determinism',
+        "dek": "Temperature 0 is not a promise. A thousand identical requests to one open model gave 80 distinct completions, and making the kernels batch invariant brought that to 1. Between 'same input' and 'same output' sit four levels, from float arithmetic to the agent loop. Part 4 of 6.",
+        "tags": ['Evaluation', 'Reliability', 'Agent evals series'],
+        "refs": [
+            ('Atil et al. (2024). Non-Determinism of "Deterministic" LLM Settings. arXiv 2408.04667.', 'https://arxiv.org/abs/2408.04667'),
+            ('Atil et al. (2025). Non-Determinism of "Deterministic" LLM System Settings in Hosted Environments. Eval4NLP 2025 (the published version).', 'https://aclanthology.org/2025.eval4nlp-1.12/'),
+            ('Thinking Machines Lab (2025). Defeating Nondeterminism in LLM Inference.', 'https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/'),
+            ('Barres, Dong, Ray, Si, Narasimhan (2025). τ²-Bench: Evaluating Conversational Agents in a Dual-Control Environment.', 'https://arxiv.org/abs/2506.07982'),
+            ('Yao, Shinn, Razavi, Narasimhan (2024). τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains.', 'https://arxiv.org/abs/2406.12045'),
+            ('Floating-point arithmetic: accuracy problems. Wikipedia.', 'https://en.wikipedia.org/wiki/Floating-point_arithmetic#Accuracy_problems'),
+        ],
+    },
+    {
+        "slug": 'agent-evals-what-survives-of-testing',
+        "date": "2026-12-16",
+        "canonical": "https://srmalka.com/blog/agent-evals-what-survives-of-testing/",
+        "title": 'What survives of software testing: unit, integration and regression for agents',
+        "dek": 'Unit tests of tools survive, integration tests bend, and the regression gate that asserts equal output collapses into two estimators. On τ²-bench gpt-4.1 scores 74% on retail in one trial and 53% when all four must pass; on telecom, 34% and 19%. Part 5 of 6.',
+        "tags": ['Evaluation', 'Testing', 'Agent evals series'],
+        "refs": [
+            ('Barres, Dong, Ray, Si, Narasimhan (2025). τ²-Bench: Evaluating Conversational Agents in a Dual-Control Environment. ICML 2026.', 'https://arxiv.org/abs/2506.07982'),
+            ('Yao, Shinn, Razavi, Narasimhan (2024). τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains.', 'https://arxiv.org/abs/2406.12045'),
+            ('Chen et al. (2021). Evaluating Large Language Models Trained on Code (the pass@k estimator).', 'https://arxiv.org/abs/2107.03374'),
+            ('Cuadron et al. (2025). SABER: Small Actions, Big Errors. arXiv 2512.07850.', 'https://arxiv.org/abs/2512.07850'),
+            ('Amazon AGI. tau2-bench-verified (corrected tasks).', 'https://github.com/amazon-agi/tau2-bench-verified'),
+            ("Jensen's inequality. Wikipedia.", 'https://en.wikipedia.org/wiki/Jensen%27s_inequality'),
+            ("McNemar's test. Wikipedia.", 'https://en.wikipedia.org/wiki/McNemar%27s_test'),
+            ('Design effect. Wikipedia.', 'https://en.wikipedia.org/wiki/Design_effect'),
+        ],
+    },
+    {
+        "slug": 'agent-evals-that-matter',
+        "date": "2026-12-16",
+        "canonical": "https://srmalka.com/blog/agent-evals-that-matter/",
+        "title": 'Evals that matter: cost, holdouts and reproducibility',
+        "dek": 'On HumanEval a retry loop scored 93.2% for $2.45, level with the best agent in the study at $6.36, and one leaderboard baseline was reported at 75.0 against 89.6 measured. What "AI Agents That Matter" says about cost, holdouts and reproducibility, and a ten-step protocol that closes the series. Part 6 of 6.',
+        "tags": ['Evaluation', 'Cost', 'Agent evals series'],
+        "refs": [
+            ('Kapoor, Stroebl, Siegel, Nadgir, Narayanan (2024). AI Agents That Matter. TMLR 2025. arXiv 2407.01502.', 'https://arxiv.org/abs/2407.01502'),
+            ('AI Agents That Matter: TMLR 2025 record on OpenReview.', 'https://openreview.net/forum?id=Zy4uFzMviZ'),
+            ('Kapoor, Stroebl et al. (2025). Holistic Agent Leaderboard: The Missing Infrastructure for AI Agent Evaluation. arXiv 2510.11977.', 'https://arxiv.org/abs/2510.11977'),
+            ('Yao, Shinn, Razavi, Narasimhan (2024). τ-bench.', 'https://arxiv.org/abs/2406.12045'),
+            ('Hugging Face (Nov 2026). How to build and maintain an agentic evaluation.', 'https://huggingface.co/blog/agentic-evals'),
+        ],
+    },
+    {
         "slug": "the-agent-that-searched-once",
         "date": "2026-11-24",
         "title": "The agent that searched once: agentic RAG, counted",
@@ -1774,11 +1876,16 @@ def fmt_date(iso):
 
 
 def post_body(p):
-    return (ROOT / "content" / "blog" / f"{p['slug']}.html").read_text(encoding="utf-8")
+    """A post's HTML fragment, with each <!--fig:name--> replaced by content/blog/figures/name.html."""
+    text = (ROOT / "content" / "blog" / f"{p['slug']}.html").read_text(encoding="utf-8")
+    return re.sub(r"<!--fig:([a-z0-9-]+)-->",
+                  lambda m: (ROOT / "content" / "blog" / "figures" / f"{m.group(1)}.html").read_text(encoding="utf-8"),
+                  text)
 
 
 def minutes(body):
-    return max(1, round(len(re.sub(r"<[^>]+>", " ", body).split()) / 230))
+    words = re.sub(r"<[^>]+>", " ", re.sub(r"<svg.*?</svg>", " ", body, flags=re.S)).split()
+    return max(1, round(len(words) / 230))
 
 
 def byline(t, p, body):
@@ -1843,8 +1950,16 @@ def post_page(t, p):
   </article>
 </main>
 """
-    return (head(t, prefix, f"{p['title']} · {t['brand']}", url, description=p["dek"], og_type="article", alternates=False, extra=extra)
+    page = (head(t, prefix, f"{p['title']} · {t['brand']}", url, description=p["dek"], og_type="article", alternates=False, extra=extra)
             + topbar(t, prefix, prefix, cta=ws_cta(t, prefix)) + body + footer(t, prefix))
+    if p.get("canonical"):  # a post whose main copy lives elsewhere: point search engines there, and say so on the page
+        page = page.replace(f'<link rel="canonical" href="{SITE}{url}">', f'<link rel="canonical" href="{p["canonical"]}">')
+        page = page.replace(f'<meta property="og:url" content="{SITE}{url}">', f'<meta property="og:url" content="{p["canonical"]}">')
+        page = page.replace(f'"url": "{SITE}{url}"', f'"url": "{p["canonical"]}"')
+        host = p["canonical"].split("://", 1)[1].split("/", 1)[0]
+        note = f'<p class="label">Also published at <a href="{p["canonical"]}">{host}</a>, where this post first appeared.</p>\n      '
+        page = page.replace('<p class="label"><a href="../">←', note + '<p class="label"><a href="../">←', 1)
+    return page
 
 
 def feed(t):

@@ -4,8 +4,72 @@
   <link href="https://defendingaiagents.com/blog/"/>
   <link rel="self" href="https://defendingaiagents.com/blog/feed.xml"/>
   <id>https://defendingaiagents.com/blog/</id>
-  <updated>2026-10-27T00:00:00Z</updated>
+  <updated>2026-12-16T00:00:00Z</updated>
   <author><name>Shimon R. Malka</name><uri>https://www.linkedin.com/in/srmalka/</uri></author>
+  <entry>
+    <title>The map: eight guides to agent evals, and the gap between them</title>
+    <link href="https://defendingaiagents.com/blog/agent-evals-the-map/"/>
+    <id>https://defendingaiagents.com/blog/agent-evals-the-map/</id>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <summary>Eight guides to evaluating agents appeared in 2026. They agree on traces, graders and CI gates. Three of the eight say anything about running the same task twice, and none maps the old testing vocabulary onto a program that gives a different answer each time. Part 1 of 6.</summary>
+  </entry>
+  <entry>
+    <title>From the vibe check to the trace: what Anthropic, AWS, LangChain and OpenAI built</title>
+    <link href="https://defendingaiagents.com/blog/agent-evals-from-outcomes-to-traces/"/>
+    <id>https://defendingaiagents.com/blog/agent-evals-from-outcomes-to-traces/</id>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <summary>Four guides move the unit of evaluation from the final answer to the trace. The arithmetic says why: four steps at 95% each finish cleanly 81% of the time, and an eval that passes 30 of 30 still allows a failure rate of up to one in ten. Part 2 of 6.</summary>
+  </entry>
+  <entry>
+    <title>Who grades the grader? Judges, rubrics and gates in four 2026 guides</title>
+    <link href="https://defendingaiagents.com/blog/agent-evals-who-grades-the-grader/"/>
+    <id>https://defendingaiagents.com/blog/agent-evals-who-grades-the-grader/</id>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <summary>Microsoft, Google, Hugging Face and Langfuse lean on LLM judges and boolean rubrics. A judge is an instrument, and instruments need calibration: kappa, repeat checks, and a gate whose power you have computed, since an honest 95% agent fails a 95% gate on 20 runs about a quarter of the time. Part 3 of 6.</summary>
+  </entry>
+  <entry>
+    <title>Same input, different outcomes: four levels of non-determinism</title>
+    <link href="https://defendingaiagents.com/blog/agent-evals-same-input-different-outcomes/"/>
+    <id>https://defendingaiagents.com/blog/agent-evals-same-input-different-outcomes/</id>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <summary>Temperature 0 is not a promise. A thousand identical requests to one open model gave 80 distinct completions, and making the kernels batch invariant brought that to 1. Between 'same input' and 'same output' sit four levels, from float arithmetic to the agent loop. Part 4 of 6.</summary>
+  </entry>
+  <entry>
+    <title>What survives of software testing: unit, integration and regression for agents</title>
+    <link href="https://defendingaiagents.com/blog/agent-evals-what-survives-of-testing/"/>
+    <id>https://defendingaiagents.com/blog/agent-evals-what-survives-of-testing/</id>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <summary>Unit tests of tools survive, integration tests bend, and the regression gate that asserts equal output collapses into two estimators. On τ²-bench gpt-4.1 scores 74% on retail in one trial and 53% when all four must pass; on telecom, 34% and 19%. Part 5 of 6.</summary>
+  </entry>
+  <entry>
+    <title>Evals that matter: cost, holdouts and reproducibility</title>
+    <link href="https://defendingaiagents.com/blog/agent-evals-that-matter/"/>
+    <id>https://defendingaiagents.com/blog/agent-evals-that-matter/</id>
+    <published>2026-12-16T00:00:00Z</published>
+    <updated>2026-12-16T00:00:00Z</updated>
+    <summary>On HumanEval a retry loop scored 93.2% for $2.45, level with the best agent in the study at $6.36, and one leaderboard baseline was reported at 75.0 against 89.6 measured. What "AI Agents That Matter" says about cost, holdouts and reproducibility, and a ten-step protocol that closes the series. Part 6 of 6.</summary>
+  </entry>
+  <entry>
+    <title>The agent that searched once: agentic RAG, counted</title>
+    <link href="https://defendingaiagents.com/blog/the-agent-that-searched-once/"/>
+    <id>https://defendingaiagents.com/blog/the-agent-that-searched-once/</id>
+    <published>2026-11-24T00:00:00Z</published>
+    <updated>2026-11-24T00:00:00Z</updated>
+    <summary>Give a small model a search tool and permission to use it as often as it likes, and it searches once, in 30 runs out of 30. It beats one-shot RAG by one answer in thirty, at 2.7 times the tokens, and both score zero on the questions that need a second search.</summary>
+  </entry>
+  <entry>
+    <title>The 503 test: what a model outage does to an agent loop</title>
+    <link href="https://defendingaiagents.com/blog/the-503-test/"/>
+    <id>https://defendingaiagents.com/blog/the-503-test/</id>
+    <published>2026-11-10T00:00:00Z</published>
+    <updated>2026-11-10T00:00:00Z</updated>
+    <summary>Fail one model call in ten and a naive agent loop crashes 14 runs of 36. Add retries and the crashes vanish, six runs never stop, and the tokens go up ten times. Without classification and budgets, retries turn an outage into a bill.</summary>
+  </entry>
   <entry>
     <title>Seven attacks, four defences: what each one buys</title>
     <link href="https://defendingaiagents.com/blog/four-defences/"/>

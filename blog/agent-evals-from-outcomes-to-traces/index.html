@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>From the vibe check to the trace: what Anthropic, AWS, LangChain and OpenAI built · Defending AI Agents</title>
+<meta name="description" content="Four guides move the unit of evaluation from the final answer to the trace. The arithmetic says why: four steps at 95% each finish cleanly 81% of the time, and an eval that passes 30 of 30 still allows a failure rate of up to one in ten. Part 2 of 6.">
+<link rel="canonical" href="https://srmalka.com/blog/agent-evals-from-outcomes-to-traces/"><link rel="alternate" type="application/atom+xml" title="Defending AI Agents: blog" href="../feed.xml"><meta property="article:published_time" content="2026-12-16"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "headline": "From the vibe check to the trace: what Anthropic, AWS, LangChain and OpenAI built", "description": "Four guides move the unit of evaluation from the final answer to the trace. The arithmetic says why: four steps at 95% each finish cleanly 81% of the time, and an eval that passes 30 of 30 still allows a failure rate of up to one in ten. Part 2 of 6.", "datePublished": "2026-12-16", "url": "https://srmalka.com/blog/agent-evals-from-outcomes-to-traces/", "image": "https://defendingaiagents.com/og.png", "author": {"@type": "Person", "name": "Shimon R. Malka", "url": "https://www.linkedin.com/in/srmalka/"}, "publisher": {"@type": "Organization", "name": "Defending AI Agents", "url": "https://defendingaiagents.com/"}}</script>
+<meta name="theme-color" content="#e8e6df" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#060606" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Defending AI Agents">
+<meta property="og:title" content="From the vibe check to the trace: what Anthropic, AWS, LangChain and OpenAI built · Defending AI Agents"><meta property="og:description" content="Four guides move the unit of evaluation from the final answer to the trace. The arithmetic says why: four steps at 95% each finish cleanly 81% of the time, and an eval that passes 30 of 30 still allows a failure rate of up to one in ten. Part 2 of 6.">
+<meta property="og:url" content="https://srmalka.com/blog/agent-evals-from-outcomes-to-traces/"><meta property="og:image" content="https://defendingaiagents.com/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml"><link rel="icon" href="../../favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preload" href="../../assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../../assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css">
+<script>document.documentElement.classList.remove("no-js")</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="../../"><svg viewBox="0 0 22 22" aria-hidden="true" focusable="false"><rect width="22" height="22" fill="var(--fg)"/><rect x="4.0" y="4.0" width="3" height="3" fill="var(--bg)"/><rect x="9.5" y="4.0" width="3" height="3" fill="var(--bg)"/><rect x="4.0" y="9.5" width="3" height="3" fill="var(--bg)"/><rect x="9.5" y="9.5" width="3" height="3" fill="var(--bg)"/><rect x="15.0" y="9.5" width="3" height="3" fill="var(--bg)"/><rect x="4.0" y="15.0" width="3" height="3" fill="var(--bg)"/><rect x="9.5" y="15.0" width="3" height="3" fill="var(--bg)"/><rect x="15.0" y="15.0" width="3" height="3" fill="var(--bg)"/><rect x="15" y="4" width="3" height="3" fill="var(--sig)"/></svg><span class="label">Defending AI Agents</span></a>
+  <nav class="desktop-nav" aria-label="Main"><a class="label" href="../../workshop/">Team workshops</a><a class="label" href="../../courses/">Online courses</a><a class="label" href="../../blog/">Blog</a></nav>
+  <div class="end">
+    <a class="lang label" href="../../he/" lang="he" hreflang="he">עברית</a>
+    <a class="btn" href="../../workshop/#contact">Book a workshop</a>
+    <details class="mobile-nav"><summary class="label">Menu</summary><nav aria-label="Menu"><a class="label" href="../../workshop/">Team workshops</a><a class="label" href="../../courses/">Online courses</a><a class="label" href="../../blog/">Blog</a></nav></details>
+  </div>
+</header>
+<main id="main">
+  <article class="post">
+    <header class="post-head">
+      <p class="label crumb"><a href="../">Blog</a></p>
+      <h1>From the vibe check to the trace: what Anthropic, AWS, LangChain and OpenAI built</h1>
+      <p class="dek">Four guides move the unit of evaluation from the final answer to the trace. The arithmetic says why: four steps at 95% each finish cleanly 81% of the time, and an eval that passes 30 of 30 still allows a failure rate of up to one in ten. Part 2 of 6.</p>
+      <p class="byline">By <a href="https://www.linkedin.com/in/srmalka/" rel="author">Shimon R. Malka</a></p><p class="label meta"><time datetime="2026-12-16">16 December 2026</time><span>24 min read</span><span>Evaluation</span><span>Agent evals series</span></p>
+    </header>
+    <div class="prose">
+<div class="series">
+  <span class="label">The series: agent evals, 2026</span>
+  <ol>
+    <li><a href="/blog/agent-evals-the-map/">The map: eight guides, one gap</a></li>
+    <li aria-current="page">From the vibe check to the trace</li>
+    <li><a href="/blog/agent-evals-who-grades-the-grader/">Who grades the grader?</a></li>
+    <li><a href="/blog/agent-evals-same-input-different-outcomes/">Same input, different outcomes</a></li>
+    <li><a href="/blog/agent-evals-what-survives-of-testing/">What survives of software testing</a></li>
+    <li><a href="/blog/agent-evals-that-matter/">Evals that matter: cost, holdouts and reproducibility</a></li>
+  </ol>
+</div>
+
+<p>Four of the eight guides were published between January and May 2026: Anthropic, AWS, LangChain and OpenAI. Read in order, they take one idea a long way. The first says what an eval is. The second says that scoring only the outcome cannot tell you why an agent failed, and asks for the trace. The third says where the examples should come from, and that every eval you keep changes the agent. The fourth says what to do when you have a thousand traces and cannot read them all.</p>
+
+<p>The unit of analysis moves in three steps: from the <strong>answer</strong> to the <strong>trace</strong> to the <strong>population of traces</strong>. This post goes through the four guides in that order, with the arithmetic each one leaves out. The <a href="/blog/agent-evals-the-map/">first post</a> in the series has the overview.</p>
+
+<h2 id="anthropic">Anthropic, 9 January: the vocabulary and the roadmap</h2>
+
+<p>"Demystifying evals for AI agents" is one of the longest of the eight, and the one that sets out the shared vocabulary most explicitly. It has no byline; its acknowledgements name four people as its writers. It opens with the failure it wants to prevent: a team without evals finds problems only in production, fixes one, and creates another, because it cannot tell a real regression from noise.</p>
+
+<h3>Why build them</h3>
+
+<p>Early on, the guide grants, manual testing, dogfooding and intuition can carry a team a long way. The breakdown comes after prototyping, when users say the agent feels worse after a change and the team is guessing. Debugging turns reactive: wait for a complaint, reproduce it by hand, fix it, hope. Evals also make a new model faster to adopt (days, not weeks), give baselines for latency, tokens, cost per task and error rate, and serve as a channel between product and research. The costs arrive first and the benefits accumulate.</p>
+
+<p>Three case studies, in the guide's order. Claude Code began with fast iteration on feedback, then added evals for narrow behaviours such as concision and file edits, then for complex ones such as over-engineering. Descript, a video-editing agent, grades three things ("don't break things", "do what I asked", "do it well"), moved from manual grading to model graders with product-defined criteria plus periodic human calibration, and keeps a quality benchmark apart from a regression suite. Bolt started evals late, after the agent was widely used, and built a system in three months from static analysis, browser agents that test the apps, and model judges for instruction following. The moral the guide draws is that it is cheaper to start early than to reverse-engineer criteria from a live system.</p>
+
+<h3>What an eval is</h3>
+
+<p>An eval, in the guide's words, is a test for an AI system: give it an input, apply grading logic to the output. For a single-turn model that is a prompt and a response. For an agent, mistakes propagate across turns, tools change state, and the agent may find a route the eval's author did not imagine. The guide fixes seven terms (eight, counting the two kinds of harness separately), and the rest of the field uses them:</p>
+
+<figure class="fig" id="fig-eval-anatomy"><div class="scroll"><svg viewBox="0 0 720 346" role="img" aria-label="One evaluation run drawn with the seven terms from Anthropic&#x27;s guide. A suite holds tasks. Each task is run as several trials by the agent harness and model. Each trial leaves a transcript and an outcome. Graders score them. The whole thing sits inside the evaluation harness." xmlns="http://www.w3.org/2000/svg"><defs><marker id="evalanatoma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ink"/></marker></defs><rect x="8.0" y="8.0" width="704.0" height="330.0" rx="4" class="bxd"/><text x="22.0" y="30.0" class="d sm">EVALUATION HARNESS: runs the tasks, records the trials, applies the graders</text><rect x="20.0" y="56.0" width="150.0" height="184.0" rx="4" class="bx"/><text x="32.0" y="80.0" class="h">suite</text><text x="32.0" y="96.0" class="d sm">a set of tasks</text><text x="32.0" y="112.0" class="d sm">with a shared goal</text><rect x="32.0" y="126.0" width="126.0" height="40.0" rx="4" class="bxs"/><text x="40.0" y="143.0" class="w sm">refunds (a task)</text><text x="40.0" y="158.0" class="d sm">inputs + criteria</text><rect x="32.0" y="174.0" width="126.0" height="28.0" rx="4" class="bx"/><text x="40.0" y="192.0" class="w sm">cancellations</text><rect x="32.0" y="208.0" width="126.0" height="28.0" rx="4" class="bx"/><text x="40.0" y="226.0" class="w sm">escalations</text><rect x="186.0" y="56.0" width="144.0" height="184.0" rx="4" class="bxd"/><text x="194.0" y="74.0" class="d sm">agent harness + model</text><rect x="198.0" y="90.0" width="120.0" height="40.0" rx="4" class="bx"/><text x="210.0" y="107.0" class="h">trial 1</text><text x="210.0" y="122.0" class="d sm">one attempt</text><rect x="198.0" y="138.0" width="120.0" height="40.0" rx="4" class="bx"/><text x="210.0" y="155.0" class="h">trial 2</text><text x="210.0" y="170.0" class="d sm">one attempt</text><rect x="198.0" y="186.0" width="120.0" height="40.0" rx="4" class="bx"/><text x="210.0" y="203.0" class="h">trial 3</text><text x="210.0" y="218.0" class="d sm">one attempt</text><text x="258.0" y="258.0" class="d sm m">several per task,</text><text x="258.0" y="274.0" class="d sm m">because outputs vary</text><line x1="158.0" y1="146.0" x2="178.0" y2="146.0" class="ln"/><line x1="178.0" y1="110.0" x2="178.0" y2="206.0" class="ln"/><line x1="178.0" y1="110.0" x2="198.0" y2="110.0" class="ln" marker-end="url(#evalanatoma)"/><line x1="178.0" y1="158.0" x2="198.0" y2="158.0" class="ln" marker-end="url(#evalanatoma)"/><line x1="178.0" y1="206.0" x2="198.0" y2="206.0" class="ln" marker-end="url(#evalanatoma)"/><line x1="318.0" y1="110.0" x2="342.0" y2="110.0" class="ln"/><line x1="318.0" y1="158.0" x2="342.0" y2="158.0" class="ln"/><line x1="318.0" y1="206.0" x2="342.0" y2="206.0" class="ln"/><line x1="342.0" y1="106.0" x2="342.0" y2="216.0" class="ln"/><line x1="342.0" y1="106.0" x2="366.0" y2="106.0" class="ln" marker-end="url(#evalanatoma)"/><line x1="342.0" y1="216.0" x2="366.0" y2="216.0" class="ln" marker-end="url(#evalanatoma)"/><rect x="366.0" y="56.0" width="170.0" height="100.0" rx="4" class="bx"/><text x="380.0" y="80.0" class="h">transcript</text><text x="380.0" y="100.0" class="d sm">outputs, tool calls,</text><text x="380.0" y="116.0" class="d sm">reasoning; also called</text><text x="380.0" y="132.0" class="d sm">trace or trajectory</text><rect x="366.0" y="166.0" width="170.0" height="100.0" rx="4" class="bxs"/><text x="380.0" y="190.0" class="h">outcome</text><text x="380.0" y="210.0" class="d sm">final state of the</text><text x="380.0" y="226.0" class="d sm">environment, such as</text><text x="380.0" y="242.0" class="d sm">whether a reservation</text><text x="380.0" y="258.0" class="d sm">exists in the database</text><rect x="566.0" y="118.0" width="134.0" height="128.0" rx="4" class="bx"/><text x="578.0" y="142.0" class="h">graders</text><text x="578.0" y="162.0" class="d sm">logic that scores</text><text x="578.0" y="178.0" class="d sm">some aspect: code,</text><text x="578.0" y="194.0" class="d sm">model or human</text><path d="M536 106 L551 106 L551 156 L566 156" class="ln" marker-end="url(#evalanatoma)"/><path d="M536 216 L551 216 L551 206 L566 206" class="lns" marker-end="url(#evalanatoma)"/><text x="633.0" y="264.0" class="d sm m">a task can have</text><text x="633.0" y="280.0" class="d sm m">several graders</text><line x1="24.0" y1="290.0" x2="696.0" y2="290.0" class="gr"/><text x="360.0" y="312.0" class="d sm m">A transcript can say &quot;your refund is processed&quot; while the database says otherwise.</text><text x="360.0" y="328.0" class="s sm m">The guide&#x27;s advice: grade the outcome wherever you can.</text></svg></div><figcaption><b>Figure 1.</b> The seven terms Anthropic's guide defines, arranged as one evaluation run. The terms and their meanings are reported from the guide; the arrangement is my own drawing, and the three task names (its example of a support-agent suite) are illustrative.</figcaption></figure>
+
+
+<table class="tbl plain">
+  <thead><tr><th>Term</th><th>Meaning in the guide</th></tr></thead>
+  <tbody>
+    <tr><td>task</td><td>One test: defined inputs and success criteria. Also called a problem or test case.</td></tr>
+    <tr><td>trial</td><td>One attempt at a task. Several are run because outputs vary.</td></tr>
+    <tr><td>grader</td><td>Logic that scores some aspect of performance. A task can have several, each with several assertions.</td></tr>
+    <tr><td>transcript</td><td>The full record of a trial: outputs, tool calls, reasoning, intermediate results. Also called trace or trajectory.</td></tr>
+    <tr><td>outcome</td><td>The final state of the environment, such as whether a reservation exists in the database. Not what the agent said.</td></tr>
+    <tr><td>harness</td><td>Two different things: the <em>agent harness</em> (the scaffold that lets a model act as an agent) and the <em>evaluation harness</em> (the infrastructure that runs tasks, records and grades). Evaluating "an agent" evaluates the model and its scaffold together.</td></tr>
+    <tr><td>suite</td><td>A set of tasks with a shared goal, such as refunds, cancellations and escalations for a support agent.</td></tr>
+  </tbody>
+</table>
+
+<p>The distinction between transcript and outcome matters more than it looks. A support agent can say "your refund is processed" in the transcript while the database says otherwise. The guide's advice is to grade what the agent produced, and where possible the resulting state, not the path.</p>
+
+<h3>Three kinds of grader</h3>
+
+<table class="tbl plain">
+  <thead><tr><th>Grader</th><th>Examples</th><th>Strength and weakness</th></tr></thead>
+  <tbody>
+    <tr><td>Code-based</td><td>String match, fail-to-pass and pass-to-pass tests, static analysis, outcome and tool-call verification, transcript statistics such as turns and tokens</td><td>Fast, cheap, objective, reproducible. Brittle to valid variation and weak on subjective tasks.</td></tr>
+    <tr><td>Model-based</td><td>Rubric scoring, natural-language assertions, pairwise comparison, reference-based evaluation, multi-judge consensus</td><td>Flexible and scalable, handles open-ended output. Non-deterministic, costlier, needs calibration against humans.</td></tr>
+    <tr><td>Human</td><td>Expert review, crowdsourced judgement, spot checks, A/B tests, inter-annotator agreement</td><td>The gold standard, and the calibration for the model-based grader. Expensive and slow.</td></tr>
+  </tbody>
+</table>
+
+<p>Scores can be combined as a weighted sum that must clear a threshold, as a binary (every grader must pass), or as a hybrid. The guide's coding example, in which an agent must fix an authentication bypass, stacks unit tests, an LLM code-quality rubric, static analysis, a state check, required tool calls and tracked metrics. The authors add, honestly, that this shows the full range for illustration and that in practice coding evals are mostly unit tests plus an LLM rubric.</p>
+
+<h3>Capability evals and regression evals</h3>
+
+<p>A <strong>capability</strong> eval asks what the agent can do well, and should start at a low pass rate, so there is a hill to climb. A <strong>regression</strong> eval asks whether it still does everything it used to, and should sit near 100%, so that any drop means something broke. When a capability eval's pass rate gets high, it "graduates" into a regression suite and its tasks change meaning, from "can we do this at all?" to "can we still do this reliably?"</p>
+
+<p>The statistical twin is clean. A capability eval is a metric you are optimising, and what matters is its slope. A regression suite is a monitor: what matters is a drop, and so what matters is the noise floor. The guide does not give the noise floor, and the next two posts spend most of their length on it.</p>
+
+<h3>Four kinds of agent</h3>
+
+<p>The guide gives each of four agent types its own grading advice, and names the benchmarks that go with them.</p>
+
+<ul>
+  <li><strong>Coding agents</strong> suit deterministic graders: does the code run, do the tests pass? SWE-bench Verified grades by running the repository's test suite. Terminal-Bench covers end-to-end technical tasks.</li>
+  <li><strong>Conversational agents</strong> keep state and act mid-conversation, so the interaction itself is graded, usually against a second model that plays the user. Success is several things at once: a state check (ticket resolved), a transcript constraint (under ten turns), and a rubric (tone). τ-bench and τ²-bench belong here, and Part 5 is about them.</li>
+  <li><strong>Research agents</strong> have no single right answer, and experts disagree about what "comprehensive" means. Combine groundedness checks (are claims backed by sources), coverage checks and source-quality checks, and recalibrate the rubric against experts often.</li>
+  <li><strong>Computer-use agents</strong> act through screenshots and clicks, so check the resulting state of the world, not the screen. WebArena confirms the order exists in the backend, not that a confirmation page appeared. The guide also notes a trade-off: reading the page's structure is fast but burns tokens, and screenshots are slower but cheaper in tokens.</li>
+</ul>
+
+<h3>Non-determinism, in one section</h3>
+
+<p>Anthropic is the only one of the four to define the repeated-run metrics, and it does so in a single section. <strong>pass@k</strong> is the probability of at least one correct solution in k attempts, and rises with k. <strong>pass^k</strong> is the probability that all k trials succeed, and falls. At k = 1 they are the same number. The guide's example: a 75% per-trial success rate gives 0.75<sup>3</sup> = 42% for pass^3. Use pass@k when one success is enough, and pass^k when consistency matters, as with a customer-facing agent.</p>
+
+<p>That is the entire treatment. The guide does not say how many trials to run, what the interval around a pass^k looks like, or where the variation comes from. Parts 4 and 5 supply all three.</p>
+
+<h3>The roadmap, from step 0 to step 8</h3>
+
+<p>The practical heart of the guide is nine steps. Each is worth a line and several have a statistical reading that the guide does not spell out.</p>
+
+<ol start="0">
+  <li><strong>Start early.</strong> Twenty to fifty simple tasks drawn from real failures are a strong start, because early changes have large effects. Evals get harder the longer you wait, because you end up reverse-engineering criteria from a live system.</li>
+  <li><strong>Start with what you already test by hand.</strong> Pre-release checks, common user tasks, and in production the bug tracker and support queue, ranked by user impact.</li>
+  <li><strong>Write unambiguous tasks with reference solutions.</strong> A good task is one on which two domain experts independently reach the same verdict. A task that fails in all of 100 attempts usually signals a broken task. A reference solution proves the task is solvable and checks the grader.</li>
+  <li><strong>Build balanced problem sets.</strong> Test where a behaviour should occur and where it should not, or you optimise one side only. The guide's example: web-search evals that cover both queries that need a search and queries that can be answered from knowledge. "One-sided evals create one-sided optimization."</li>
+  <li><strong>Build a stable harness.</strong> Start each trial from a clean environment. Leftover files or shared state create correlated failures, and can inflate scores: the authors saw a model gain an unfair edge by reading git history left by earlier trials.</li>
+  <li><strong>Design graders thoughtfully.</strong> Deterministic where possible, an LLM where needed, humans to validate. Grade what the agent produced, not the path it took. Give partial credit. Give the judge an "Unknown" option, grade each dimension with a separate judge, and make passing require actually solving the problem.</li>
+  <li><strong>Read the transcripts.</strong> Failures should look fair. Anthropic built tooling for this and reads them regularly.</li>
+  <li><strong>Watch for saturation.</strong> When the agent passes every solvable task there is no signal left, and big capability gains look like small score changes.</li>
+  <li><strong>Assign ownership.</strong> A dedicated team owns the infrastructure, and domain experts and product teams contribute most tasks. Maintaining evals should be as routine as maintaining unit tests.</li>
+</ol>
+
+<p>Three of these steps carry a number worth recomputing.</p>
+
+<p><strong>A task that fails 100 times out of 100.</strong> The "rule of three" says that zero successes in n independent trials leave the success probability somewhere up to about 3/n at 95% confidence. In 100 trials that is a ceiling near 3%, not 0%. The guide's reading, that the task is probably broken, is therefore reasonable and conservative, but it is an inference and not a proof. A broken task and a hard one produce the same transcript of failures. The reference solution is what separates them.</p>
+
+<p><strong>Twenty to fifty tasks.</strong> With 30 tasks and a true pass rate near 50%, a single run's standard error is 9 points (computed), so a 95% interval is about 18 points either side. A jump of 30 points is visible. A 5-point improvement is not, and cannot be, with that suite. The guide's claim that early changes have large effect sizes is the condition under which a small suite works, and the guide is right that they do. As the agent improves, the effect sizes shrink and the suite must grow. The earlier post <a href="/blog/the-agent-that-searched-once/">The agent that searched once</a> counts exactly this: with 30 paired questions, the smallest difference that can clear p &lt; 0.05 is six disagreements all going one way.</p>
+
+<p><strong>Trials that share state are not independent.</strong> The git-history leak is the dramatic case. The ordinary case is a shared rate limit, a shared cache, or a clean-up step that sometimes fails. Failures that share a cause are correlated, and correlated trials carry less information than independent ones. Statisticians call the shrinkage the design effect, and Part 5 uses it. The guide's advice to start every trial clean is the engineering form of it.</p>
+
+<p>Two of the guide's case studies show how much of a score is the instrument. A model scored 42% on CORE-Bench until a researcher found that the grader rejected "96.12" when the expected answer was "96.124991...", that some task specifications were ambiguous, and that some tasks were not reproducible. After the fixes and a less constrained scaffold, the same model scored 95%. A fifty-three-point swing came from bugs in the grading, the task specifications and the scaffold, not from the model. And METR found misconfigured tasks in its time-horizon benchmark that could only be passed by exceeding a threshold stated in the task, which penalised the models that followed the instructions. A grader is a measurement instrument, and instruments have errors that need their own checks. Part 3 is about checking them.</p>
+
+<h3>Where evals sit among other methods</h3>
+
+<p>The guide closes by placing evals among automated evals, production monitoring, A/B tests, user feedback, manual transcript review and systematic human studies, each with a stated strength and weakness. Its figure is the Swiss cheese model from safety engineering: no layer catches everything, and stacked layers catch each other's misses. Automated evals go first (before launch and in CI), monitoring after launch, A/B tests once there is traffic enough, and human studies to calibrate the judges.</p>
+
+<h3>What the guide leaves out</h3>
+
+<p>Four things, in my reading. How many trials per task. Any interval on any number. Where run-to-run variation comes from. And what changes in all of the above when the grader is itself a model with its own run-to-run variation. The guide names that last problem ("non-deterministic, costlier, needs calibration") and moves on. The authors are open that the field is early.</p>
+
+<h2 id="aws">AWS, 18 February: if you only score the outcome, you cannot say why it failed</h2>
+
+<p>The full title is "Evaluating AI agents: real-world lessons from building agentic systems at Amazon", by four AWS and Amazon authors. It is a framework description with three case sketches from inside Amazon, and it reports no results. That is not a criticism of its purpose, but a reader should know it before reading the claims.</p>
+
+<h3>The argument</h3>
+
+<p>Traditional LLM evaluation, the post says, treats agents as black boxes and scores the final outcome, so it cannot tell you why an agent failed. Agents pursue goals over many steps, choose tools, and adapt. What goes wrong is spread over planning, tool invocation, parameters, tool responses in unexpected formats, authentication, and memory retrieval. A production agent must also recover from exceptions and keep the conversation coherent. And agents in production decay, so they need monitoring with human audits. The authors state that thousands of agents have been built across Amazon since 2025.</p>
+
+<h3>The framework: four steps and three layers</h3>
+
+<figure class="fig" id="fig-aws-framework"><div class="scroll"><svg viewBox="0 0 720 468" role="img" aria-label="The AWS evaluation framework. A four-step workflow: traces in, library computes metrics, results to a bucket or dashboard, then monitoring and audit. The library has three layers: foundation-model benchmarks at the bottom, component evaluation in the middle, whole-system evaluation at the top." xmlns="http://www.w3.org/2000/svg"><defs><marker id="awsframewoa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ink"/></marker></defs><text x="12.0" y="22.0" class="d sm">WORKFLOW</text><rect x="12.0" y="34.0" width="156.0" height="96.0" rx="4" class="bx"/><text x="24.0" y="58.0" class="h">1 Traces in</text><text x="24.0" y="78.0" class="d sm">traces from agent</text><text x="24.0" y="94.0" class="d sm">runs, offline or</text><text x="24.0" y="110.0" class="d sm">online</text><rect x="192.0" y="34.0" width="156.0" height="96.0" rx="4" class="bxs"/><text x="204.0" y="58.0" class="h">2 Library</text><text x="204.0" y="78.0" class="d sm">default and user-</text><text x="204.0" y="94.0" class="d sm">defined metrics</text><text x="204.0" y="110.0" class="d sm">from the library</text><line x1="168.0" y1="82.0" x2="190.0" y2="82.0" class="ln" marker-end="url(#awsframewoa)"/><rect x="372.0" y="34.0" width="156.0" height="96.0" rx="4" class="bx"/><text x="384.0" y="58.0" class="h">3 Results out</text><text x="384.0" y="78.0" class="d sm">to a storage bucket</text><text x="384.0" y="94.0" class="d sm">or a dashboard</text><line x1="348.0" y1="82.0" x2="370.0" y2="82.0" class="ln" marker-end="url(#awsframewoa)"/><rect x="552.0" y="34.0" width="156.0" height="96.0" rx="4" class="bx"/><text x="564.0" y="58.0" class="h">4 Monitor, audit</text><text x="564.0" y="78.0" class="d sm">rules notify on</text><text x="564.0" y="94.0" class="d sm">degradation; humans</text><text x="564.0" y="110.0" class="d sm">audit trace subsets</text><line x1="528.0" y1="82.0" x2="550.0" y2="82.0" class="ln" marker-end="url(#awsframewoa)"/><line x1="270.0" y1="130.0" x2="270.0" y2="184.0" class="lnd"/><text x="262.0" y="166.0" class="d sm e">the library has three layers</text><text x="404.0" y="176.0" class="d sm">example metrics named in the post</text><rect x="12.0" y="184.0" width="696.0" height="76.0" rx="4" class="bx"/><text x="26.0" y="210.0" class="h">Evaluate the whole</text><text x="26.0" y="230.0" class="d sm">final response, task completion, safety,</text><text x="26.0" y="246.0" class="d sm">cost, customer-experience impact</text><line x1="388.0" y1="194.0" x2="388.0" y2="250.0" class="gr"/><text x="404.0" y="214.0" class="w sm">correctness, helpfulness, goal success,</text><text x="404.0" y="230.0" class="w sm">hallucination, toxicity</text><rect x="12.0" y="268.0" width="696.0" height="76.0" rx="4" class="bx"/><text x="26.0" y="294.0" class="h">Evaluate components</text><text x="26.0" y="314.0" class="d sm">intent detection, multi-turn conversation,</text><text x="26.0" y="330.0" class="d sm">memory, reasoning and planning, tool use</text><line x1="388.0" y1="278.0" x2="388.0" y2="334.0" class="gr"/><text x="404.0" y="298.0" class="w sm">tool selection accuracy,</text><text x="404.0" y="314.0" class="w sm">tool parameter accuracy,</text><text x="404.0" y="330.0" class="w sm">context retrieval, grounding accuracy</text><rect x="12.0" y="352.0" width="696.0" height="76.0" rx="4" class="bx"/><text x="26.0" y="378.0" class="h">Benchmark foundation models</text><text x="26.0" y="398.0" class="d sm">pick the model that powers the agent;</text><text x="26.0" y="414.0" class="d sm">see how it affects quality and latency</text><line x1="388.0" y1="362.0" x2="388.0" y2="418.0" class="gr"/><text x="404.0" y="382.0" class="d sm">no metrics named in the post</text><text x="360.0" y="450.0" class="d sm m">Metrics: Amazon Bedrock AgentCore built-in evaluators plus Amazon-specific additions.</text></svg></div><figcaption><b>Figure 2.</b> The evaluation framework in the AWS post: a four-step workflow, and inside step 2 a library of three layers. The steps, layers and metric names are reported from the post, which gives no results; the layout is my own drawing.</figcaption></figure>
+
+
+<p>The <strong>workflow</strong> has four steps. Users supply traces from agent runs, offline or online. An evaluation library generates default and user-defined metrics. Results go to a storage bucket or a dashboard. Results feed monitoring and auditing: builders define rules that notify them of degradation, and humans audit subsets of traces on a schedule.</p>
+
+<p>The <strong>library</strong> has three layers. At the bottom, benchmark foundation models to choose the one that powers the agent. In the middle, evaluate components: intent detection, multi-turn conversation, memory, reasoning and planning, tool use. At the top, evaluate the whole: the final response, task completion, safety, cost and customer-experience impact. The metrics come from Amazon Bedrock AgentCore's built-in evaluators plus Amazon-specific additions.</p>
+
+<table class="tbl plain">
+  <thead><tr><th>Family</th><th>Named metrics</th></tr></thead>
+  <tbody>
+    <tr><td>Final response</td><td>Correctness, faithfulness, helpfulness, response relevance, conciseness</td></tr>
+    <tr><td>Task completion</td><td>Goal success (all goals in a session), goal accuracy (against ground truth)</td></tr>
+    <tr><td>Tool use</td><td>Tool selection accuracy, tool parameter accuracy, tool call error rate, multi-turn function calling accuracy (right tools, right sequence)</td></tr>
+    <tr><td>Memory</td><td>Context retrieval: does memory surface the most relevant context, balancing precision and recall</td></tr>
+    <tr><td>Multi-turn</td><td>Topic adherence classification, topic adherence refusal</td></tr>
+    <tr><td>Reasoning</td><td>Grounding accuracy, faithfulness score, context score</td></tr>
+    <tr><td>Safety</td><td>Hallucination, toxicity, harmfulness</td></tr>
+    <tr><td>Multi-agent</td><td>Planning score, communication score, collaboration success rate</td></tr>
+  </tbody>
+</table>
+
+<h3>Three case sketches</h3>
+
+<ul>
+  <li><strong>Tool selection in the shopping assistant.</strong> The agent must onboard hundreds, sometimes thousands, of tools from Amazon's systems, which by hand takes months. Poor tool schemas lead to wrong tool selection, which invokes irrelevant APIs, bloats the context window and adds latency and cost. Amazon set mandatory standards for tool schemas and descriptions, and built a system in which an LLM generates them. The evaluation uses golden datasets for regression testing, generated synthetically by LLMs from historical API logs, scored on tool selection accuracy, parameter accuracy and multi-turn function-calling accuracy.</li>
+  <li><strong>Intent detection in the customer-service agent.</strong> An orchestrating agent reads the customer's intent and routes to a resolver. A wrong reading cascades: wrong resolver, irrelevant answer, escalation, cost. The evaluation uses an LLM simulator with virtual customer personas, against pairs of anonymised historical queries and ground-truth intents.</li>
+  <li><strong>Multi-agent coordination in the seller assistant.</strong> A planner decomposes requests and assigns subtasks to agents by capability and workload. The evaluation adds planning, communication and collaboration scores, and the authors argue that humans become critical here, because emergent coordination failures are the ones automated metrics miss.</li>
+</ul>
+
+<h3>The four lessons</h3>
+
+<ol>
+  <li><strong>Evaluate holistically,</strong> across quality, performance, responsibility and cost, not accuracy alone.</li>
+  <li><strong>Add application-specific metrics</strong> from the business, such as first-contact resolution for support, and have domain experts define success.</li>
+  <li><strong>Keep humans in the loop.</strong> They supply ground truth for golden datasets and calibrate the model-based judge to human preference.</li>
+  <li><strong>Evaluate continuously in production,</strong> because pre-deployment evaluation misses what real traffic does.</li>
+</ol>
+
+<h3>How the infographic's three words hold up</h3>
+
+<p>The post's introduction names them exactly: tool selection, multi-step reasoning, memory retrieval. The depth is uneven. Tool selection gets a full case study and four metrics. Reasoning is covered through the intent-detection case and three reasoning metrics. Memory retrieval is one metric and a mention in the multi-agent section, with no case study.</p>
+
+<h3>The arithmetic it leaves out</h3>
+
+<p>The case for component metrics is a probability argument. If an agent passes through four stages, each of which succeeds 95% of the time and independently of the others, the end-to-end rate is 0.95<sup>4</sup> = 81% (computed). The end-to-end number tells you the product, and the component numbers tell you which factor to fix. A black-box score cannot tell four stages at 95% each from a single stage at 81%, and the fix for each is different. That is the whole case for the middle layer.</p>
+
+<p>The post does not discuss variance, repeated runs or pass@k. Every metric in it, in my reading, is computed from a trace, and the post treats a trace as the thing that happened. A second run of the same input would give a second trace and, for the metrics that depend on the path, a different score. How different is the question the rest of the series takes up.</p>
+
+<h2 id="langchain">LangChain, 26 March: every eval is a push on the agent</h2>
+
+<p>"How we build evals for Deep Agents" is about a single team's practice, for an open-source agent harness called Deep Agents and the products on it. It is, in my reading, the most opinionated of the eight, and the opinion is the title of its first section: more evals do not make better agents.</p>
+
+<h3>Evals steer</h3>
+
+<p>The authors' argument is that an eval does more than measure. When an eval for efficient file reading fails, you edit the system prompt or the tool description until it passes, so each eval you keep exerts lasting pressure on the system: "Every eval is a vector that shifts the behavior of your agentic system." Add hundreds or thousands of tests blindly and the agent gets better at your suite, which may not resemble production. Their alternative: decide the behaviours the agent should have in production, such as retrieving content across several files or composing five or more tool calls in sequence, and build targeted evals for each. Targeted suites also cost less to run across many models.</p>
+
+<h3>Three sources for examples</h3>
+
+<ol>
+  <li><strong>Dogfooding.</strong> The team uses its own agents daily, and "every error becomes an opportunity to write an eval". Traces are large, so they use agents to analyse traces at scale and find failure modes, then propose a fix, rerun, and track progress and regressions. A large share of their bug-fix pull requests goes through their open-source coding agent, which produces mistakes naturally, and each interaction is traced.</li>
+  <li><strong>External benchmarks, selected and adapted.</strong> Function-calling tasks from BFCL, and a selection of Terminal-Bench 2.0 tasks run in sandboxes.</li>
+  <li><strong>Hand-written evals</strong> for isolated behaviours, such as testing a <code>read_file</code> tool.</li>
+</ol>
+
+<p>The evals are grouped into seven categories by what they test, not where they came from, because "external benchmarks" as a category would hide that one benchmark measures retrieval and another tool use.</p>
+
+<table class="tbl plain">
+  <thead><tr><th>Category</th><th>What it tests</th></tr></thead>
+  <tbody>
+    <tr><td>file_operations</td><td>File tools (read, write, edit, list, grep, glob), parallel invocation, pagination</td></tr>
+    <tr><td>retrieval</td><td>Finding information across files, search strategies, multi-hop synthesis</td></tr>
+    <tr><td>tool_use</td><td>Choosing the right tool, chaining calls, tracking state across turns</td></tr>
+    <tr><td>memory</td><td>Recalling seeded context, extracting implicit preferences, persisting durable information</td></tr>
+    <tr><td>conversation</td><td>Asking clarifying questions, sustaining a multi-turn dialogue with correct actions</td></tr>
+    <tr><td>summarization</td><td>Context overflow, triggering summarisation, recovering information after compaction</td></tr>
+    <tr><td>unit_tests</td><td>SDK plumbing: system-prompt passthrough, interrupt configuration, subagent routing</td></tr>
+  </tbody>
+</table>
+
+<p>One detail is a small lesson in itself. The post says SDK unit and integration tests are kept out of capability scoring because "any model passes those tests", so they add no signal, and also lists a <code>unit_tests</code> category. The post does not explain this. A plausible reading is that the category is run as a plumbing check and kept out of capability scoring.</p>
+
+<h3>Five metrics, and a worked example</h3>
+
+<p>Correctness comes first: if a model cannot reliably do the task, nothing else matters. Among models that clear the bar, the guide then compares efficiency, because two models can both solve a task while one takes extra turns, makes redundant tool calls or is slower, and in production that is cost and a worse experience. The same five metrics are computed for every eval. They are normalised against an <strong>ideal trajectory</strong>: a sequence of steps that produces a correct outcome with no unnecessary actions.</p>
+
+<figure class="fig" id="fig-langchain-metrics"><div class="scroll"><svg viewBox="0 0 720 366" role="img" aria-label="LangChain&#x27;s worked example for the question about the current time and weather. The ideal run takes four steps, four tool calls and eight seconds. The inefficient run takes six steps, five tool calls and fourteen seconds. Observed over ideal gives a step ratio of 1.5, a tool call ratio of 1.25 and a latency ratio of 1.75." xmlns="http://www.w3.org/2000/svg"><defs><marker id="langchainma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ink"/></marker></defs><text x="12.0" y="24.0" class="d sm">request:</text><text x="76.0" y="24.0" class="w sm">&quot;What is the current time and weather where I live?&quot;</text><text x="12.0" y="56.0" class="d sm">THE TWO RUNS (both correct)</text><text x="12.0" y="84.0" class="h">ideal trajectory</text><rect x="12.0" y="94.0" width="144.0" height="16.0" rx="0" class="ink"/><text x="164.0" y="107.0" class="w sm">8 s</text><text x="12.0" y="128.0" class="d sm">4 steps, 4 tool calls, about 8 seconds</text><text x="12.0" y="164.0" class="h">inefficient trajectory</text><rect x="12.0" y="174.0" width="144.0" height="16.0" rx="0" class="ink"/><rect x="156.0" y="174.0" width="108.0" height="16.0" rx="0" class="sig"/><text x="272.0" y="187.0" class="w sm">14 s</text><text x="12.0" y="208.0" class="d sm">6 steps, 5 tool calls, about 14 seconds</text><text x="12.0" y="224.0" class="s sm">one unnecessary call, no parallelism</text><text x="372.0" y="56.0" class="d sm">OBSERVED OVER IDEAL (lower is better)</text><line x1="486.0" y1="70.0" x2="486.0" y2="244.0" class="ax"/><line x1="576.0" y1="70.0" x2="576.0" y2="244.0" class="lnd"/><text x="576.0" y="258.0" class="d sm m">ideal = 1</text><text x="476.0" y="103.0" class="w sm e">step ratio</text><text x="476.0" y="118.0" class="d sm e">6 / 4 = 1.5</text><rect x="486.0" y="95.0" width="135.0" height="22.0" rx="0" class="ink"/><text x="629.0" y="110.0" class="w sm">1.5</text><text x="476.0" y="155.0" class="w sm e">tool call ratio</text><text x="476.0" y="170.0" class="d sm e">5 / 4 = 1.25</text><rect x="486.0" y="147.0" width="112.5" height="22.0" rx="0" class="ink"/><text x="606.5" y="162.0" class="w sm">1.25</text><text x="476.0" y="207.0" class="w sm e">latency ratio</text><text x="476.0" y="222.0" class="d sm e">14 s / 8 s = 1.75</text><rect x="486.0" y="199.0" width="157.5" height="22.0" rx="0" class="ink"/><text x="651.5" y="214.0" class="w sm">1.75</text><rect x="12.0" y="270.0" width="340.0" height="84.0" rx="4" class="bx"/><text x="26.0" y="292.0" class="d sm">ideal trajectory: the steps that give a correct</text><text x="26.0" y="308.0" class="d sm">outcome with no unnecessary actions. For open-ended</text><text x="26.0" y="324.0" class="d sm">tasks it is approximated by the best-performing</text><text x="26.0" y="340.0" class="d sm">model so far.</text><rect x="372.0" y="270.0" width="336.0" height="84.0" rx="4" class="bx"/><text x="386.0" y="292.0" class="w sm">correctness: 1, since both runs succeed</text><text x="386.0" y="312.0" class="w sm">solve rate: 4 / 14 = 0.29 steps per second</text><text x="386.0" y="328.0" class="d sm">expected steps / observed latency; 0 if</text><text x="386.0" y="344.0" class="d sm">unsolved; higher is better</text></svg></div><figcaption><b>Figure 3.</b> The five metrics LangChain tracks for every eval, applied to its own worked example. The numbers are reported from the guide, whose authors call the example illustrative; the drawing is mine. A ratio of 1 would match the ideal run.</figcaption></figure>
+
+
+<table class="tbl plain">
+  <thead><tr><th>Metric</th><th>Definition</th><th>Worked example</th></tr></thead>
+  <tbody>
+    <tr><td>Correctness</td><td>Did the model complete the task correctly</td><td>1</td></tr>
+    <tr><td>Step ratio</td><td>Observed steps over ideal steps</td><td>6 / 4 = 1.5</td></tr>
+    <tr><td>Tool call ratio</td><td>Observed tool calls over ideal tool calls</td><td>5 / 4 = 1.25</td></tr>
+    <tr><td>Latency ratio</td><td>Observed latency over ideal latency</td><td>14 s / 8 s = 1.75</td></tr>
+    <tr><td>Solve rate</td><td>Expected steps divided by observed latency, zero if unsolved</td><td>4 / 14 = 0.29 steps per second</td></tr>
+  </tbody>
+</table>
+
+<p>The worked example is the guide's own: for the request "What is the current time and weather where I live?", the ideal run takes four steps and four tool calls and about eight seconds. The inefficient run takes six steps, five tool calls and fourteen seconds, with an unnecessary call and no parallelism. Both are correct. The authors flag that it is illustrative and that a REPL could do it faster.</p>
+
+<h3>Running them</h3>
+
+<p>Evals run in continuous integration with pytest and GitHub Actions. Each eval creates a Deep Agent with a given model, feeds it a task and computes the metrics. Tags let a team run subsets, such as <code>file_operations</code> and <code>tool_use</code> for an agent that does a lot of local file processing. Every run is traced to a shared project, so anyone can analyse failures and decide whether an eval still earns its place.</p>
+
+<h3>What a reader should take care over</h3>
+
+<p>Three things, in my reading. First, the five metrics are generic: they are the same for every eval, and only the way correctness is decided varies (a custom assertion, an exact match against ground truth, or a model judge). "Targeted metrics" in the infographic is better read as targeted <em>evals</em>. Second, the ideal trajectory is a moving reference. For open-ended tasks, the authors say they approximate it with the best-performing model so far and revisit it as models and harnesses improve, so a ratio of 1.5 means different things in March and in June. Third, a ratio of two single measurements is noisy. A latency ratio of 1.75 from one run mixes the agent's behaviour with the provider's response time that minute. The guide reports no results, and does not discuss repeated runs.</p>
+
+<h2 id="openai">OpenAI, May: a thousand traces, a handful of patterns</h2>
+
+<p>"Macro evals for agentic systems" is an OpenAI Cookbook notebook, written with Slalom. The page shows no date; the Cookbook's index of its evals examples lists it as 19 May 2026. The notebook runs offline on precomputed, synthetic traces, so a reader can follow it without an API key, and the page's text does not include the notebook's outputs. Both facts limit what can be said about its results, and the guide is clear that the data are simulated.</p>
+
+<h3>Two levels of eval</h3>
+
+<p>A simple model call can be evaluated by comparing an output to a rubric. An agentic system, the notebook says, needs more: did it use the right tools, delegate to the right specialist, pause for review when risk was high, and stay grounded in the business context? A plausible final answer can hide that a pricing agent ignored an incentive, or that the orchestrator routed around a required review. So the notebook separates two levels.</p>
+
+<ul>
+  <li><strong>Lower-level evals</strong> grade individual agents, handoffs, tools and completed runs. Here five rubrics, run through an open-source eval tool, ask whether the final decision followed from the active issue, whether pricing, tariff and policy constraints were respected, whether the right specialists were activated, whether the run responded to dated market signals, and whether review was proportionate to risk. A failed rubric produces an <code>eval_finding</code>: one trace, one rubric, one symptom.</li>
+  <li><strong>Macro evals</strong> look across many of those findings and ask which kinds of problems repeat, where they concentrate, and which part of the workflow to inspect first. The notebook's summary: agent-level evals say which local behaviours look risky, macro evals say what those risks become at system scale.</li>
+</ul>
+
+<h3>The scenario</h3>
+
+<p>An electric-vehicle ordering system, simulated. A customer has configured a car, and an orchestrator delegates to ten or so specialist agents (validation, supply risk, procurement, capacity, factory routing, market intelligence, pricing, compliance, customer communications, release review) to decide whether the order proceeds, is adjusted, rerouted, substituted or paused for review. The authors requested 1,000 order interactions and 992 produced trace bundles, across 14 case types, from "clean_simple" to "conflicting_multi_agent_compound". The page does not say why eight are missing.</p>
+
+<h3>From runs to patterns</h3>
+
+<figure class="fig" id="fig-openai-macro"><div class="scroll"><svg viewBox="0 0 720 450" role="img" aria-label="The macro-eval flow in the OpenAI notebook. Traced runs feed lower-level evals, which produce findings. Compact trace documents are embedded and clustered into behaviour patterns, ranked by impact and cut by slice with lift. One pattern is then traced backwards to score suspects. The four labels are case_type, run_outcome, eval_finding and behavior_pattern." xmlns="http://www.w3.org/2000/svg"><defs><marker id="openaimacra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ink"/></marker></defs><text x="12.0" y="22.0" class="d sm">SIMULATED EV ORDERS, PRECOMPUTED TRACES</text><rect x="12.0" y="34.0" width="156.0" height="118.0" rx="4" class="bx"/><text x="24.0" y="58.0" class="h">1 Traced runs</text><text x="24.0" y="78.0" class="d sm">1,000 requested;</text><text x="24.0" y="94.0" class="d sm">992 trace bundles</text><text x="24.0" y="110.0" class="d sm">14 case types</text><rect x="192.0" y="34.0" width="156.0" height="118.0" rx="4" class="bx"/><text x="204.0" y="58.0" class="h">2 Lower level</text><text x="204.0" y="78.0" class="d sm">5 rubrics grade each</text><text x="204.0" y="94.0" class="d sm">run; a failed rubric</text><text x="204.0" y="110.0" class="d sm">gives an eval_finding</text><text x="204.0" y="126.0" class="d sm">from one trace</text><line x1="168.0" y1="93.0" x2="190.0" y2="93.0" class="ln" marker-end="url(#openaimacra)"/><rect x="372.0" y="34.0" width="156.0" height="118.0" rx="4" class="bxs"/><text x="384.0" y="58.0" class="h">3 Macro evals</text><text x="384.0" y="78.0" class="d sm">runs become compact</text><text x="384.0" y="94.0" class="d sm">documents, embedded,</text><text x="384.0" y="110.0" class="d sm">UMAP, HDBSCAN: the</text><text x="384.0" y="126.0" class="d sm">clusters are the</text><text x="384.0" y="142.0" class="d sm">behavior_patterns</text><line x1="348.0" y1="93.0" x2="370.0" y2="93.0" class="ln" marker-end="url(#openaimacra)"/><rect x="552.0" y="34.0" width="156.0" height="118.0" rx="4" class="bx"/><text x="564.0" y="58.0" class="h">4 Diagnosis</text><text x="564.0" y="78.0" class="d sm">event graph for one</text><text x="564.0" y="94.0" class="d sm">pattern; walk back</text><text x="564.0" y="110.0" class="d sm">from an anchor, score</text><text x="564.0" y="126.0" class="d sm">upstream suspects</text><line x1="528.0" y1="93.0" x2="550.0" y2="93.0" class="ln" marker-end="url(#openaimacra)"/><text x="12.0" y="186.0" class="d sm">THE FOUR LABELS, IN ORDER</text><rect x="20.0" y="196.0" width="140.0" height="36.0" rx="4" class="bx"/><text x="90.0" y="219.0" class="w m">case_type</text><text x="90.0" y="252.0" class="d sm m">the business setup</text><rect x="200.0" y="196.0" width="140.0" height="36.0" rx="4" class="bx"/><text x="270.0" y="219.0" class="w m">run_outcome</text><text x="270.0" y="252.0" class="d sm m">completed, awaiting</text><text x="270.0" y="268.0" class="d sm m">review, blocked, failed</text><line x1="162.0" y1="214.0" x2="198.0" y2="214.0" class="ln" marker-end="url(#openaimacra)"/><rect x="380.0" y="196.0" width="140.0" height="36.0" rx="4" class="bx"/><text x="450.0" y="219.0" class="w m">eval_finding</text><text x="450.0" y="252.0" class="d sm m">local symptom from</text><text x="450.0" y="268.0" class="d sm m">a lower-level eval</text><line x1="342.0" y1="214.0" x2="378.0" y2="214.0" class="ln" marker-end="url(#openaimacra)"/><rect x="560.0" y="196.0" width="140.0" height="36.0" rx="4" class="bxs"/><text x="630.0" y="219.0" class="w m">behavior_pattern</text><text x="630.0" y="252.0" class="d sm m">recurring pattern</text><text x="630.0" y="268.0" class="d sm m">across many traces</text><line x1="522.0" y1="214.0" x2="558.0" y2="214.0" class="ln" marker-end="url(#openaimacra)"/><line x1="20.0" y1="284.0" x2="520.0" y2="284.0" class="ax"/><line x1="20.0" y1="278.0" x2="20.0" y2="284.0" class="ax"/><line x1="520.0" y1="278.0" x2="520.0" y2="284.0" class="ax"/><text x="270.0" y="300.0" class="d sm m">known before clustering</text><line x1="560.0" y1="284.0" x2="700.0" y2="284.0" class="lns"/><text x="630.0" y="300.0" class="s sm m">found after clustering</text><rect x="12.0" y="330.0" width="224.0" height="104.0" rx="4" class="bx"/><text x="26.0" y="354.0" class="h">3 Rank by impact</text><text x="26.0" y="374.0" class="d sm">impact = prevalence share</text><text x="26.0" y="390.0" class="d sm">x severity-weighted prevalence</text><text x="26.0" y="406.0" class="d sm">severity weight 1.0 to 3.0</text><text x="26.0" y="422.0" class="d sm">common and severe ranks first</text><rect x="248.0" y="330.0" width="224.0" height="104.0" rx="4" class="bx"/><text x="262.0" y="354.0" class="h">3 Slice with lift</text><text x="262.0" y="374.0" class="d sm">lift = slice share of pattern</text><text x="262.0" y="390.0" class="d sm">/ overall share of pattern</text><text x="262.0" y="406.0" class="d sm">1.0: same as overall;</text><text x="262.0" y="422.0" class="d sm">above 1.0: concentrated in slice</text><rect x="484.0" y="330.0" width="224.0" height="104.0" rx="4" class="bx"/><text x="498.0" y="354.0" class="h">4 Score suspects</text><text x="498.0" y="374.0" class="d sm">suspect = 0.4 proximity</text><text x="498.0" y="390.0" class="d sm">+ 0.3 frequency + 0.2 bridge</text><text x="498.0" y="406.0" class="d sm">+ 0.1 role</text><text x="498.0" y="422.0" class="d sm">not proof of causality</text></svg></div><figcaption><b>Figure 4.</b> The macro-eval flow in OpenAI's Cookbook notebook, from traced runs to patterns to suspects. The labels, formulas and weights are reported from the notebook, which runs on synthetic, precomputed traces; how I have arranged them is my own framing, and nothing here is a result.</figcaption></figure>
+
+
+<p>The method has a path of four labels. <code>case_type</code> is the generated business situation (the setup). <code>run_outcome</code> is how the run ended: completed, awaiting review, blocked or failed. <code>eval_finding</code> is the local symptom from a lower-level eval. <code>behavior_pattern</code> is the recurring pattern discovered across many traces, and the only one of the four that appears after clustering.</p>
+
+<p>Raw traces run to hundreds of events, so each run is compressed into a compact narrative document: business setup, outcome and severity, important handoffs and specialist activations, review markers, and a digest of state transitions. The notebook is explicit that this step is part of the evaluation design: what the document includes decides what the clustering can find. Documents are then embedded, reduced with UMAP, clustered with HDBSCAN, and each cluster is labelled with its distinctive terms. The notebook calls this "BERTopic-style" and says the exact implementation can vary.</p>
+
+<p>Patterns are ranked by a triage score:</p>
+
+<pre class="code"><code>impact(k) = prevalence_share(k) x severity_weighted_prevalence(k)</code></pre>
+
+<p>A pattern matters more when it is both common and severe. The severity weights in the code run from 1.0 for a clean completion to 3.0 for a hard failure, with review escalations and blocked runs between. The notebook describes the score as "a practical prioritization score", not a universal risk formula.</p>
+
+<p>A second statistic cuts patterns by slice, and it is the statistics reader's old friend:</p>
+
+<pre class="code"><code>lift = (pattern k's share of the slice's traces) / (pattern k's share of all clustered traces)</code></pre>
+
+<p>Lift of 1.0 means the pattern is as common in the slice (a case type, an agent version, an orchestration mode, a market regime) as overall. Above 1.0 means it is concentrated there. If a routing pattern is 10% of all traces and 25% of the supplier-substitution traces, its lift there is 2.5 (an illustration, not a result from the notebook). That is the same quantity as the lift in market-basket analysis and, when the slice is a small share of all traces, nearly the relative risk of an epidemiology paper. The notebook's guidance is the right one: a routing pattern that is much more common in one case type than overall points at that case type's tools and handoffs, not at a generic system problem.</p>
+
+<h3>From a pattern to a suspect</h3>
+
+<p>Discovery says what repeats. Diagnosis asks where to look first. For one chosen pattern, the notebook builds a graph of events (temporal order, handoffs, tool calls), picks an anchor such as a review marker or a failure status, walks backward from it, and scores upstream suspects:</p>
+
+<pre class="code"><code>suspect = 0.4 x proximity + 0.3 x frequency + 0.2 x bridge + 0.1 x role</code></pre>
+
+<p>Proximity is closeness to the anchor, frequency is how often the suspect recurs across sampled traces in the pattern, bridge is how much it connects parts of the graph, and role is whether the agent or tool is plausibly related. The method is adapted from a paper on causal graph tracing for root-cause analysis in multi-agent systems. The authors are careful in three places that are worth repeating: a high-impact pattern "is not automatically a defect", the focus events are "observability signals, not proof of root cause", and the suspect score "is not proof of causality".</p>
+
+<h3>Who it is for</h3>
+
+<p>The notebook ends with two readings of the same output. For the engineering team: promote the clearest lower-level failures into a regression suite, sample some automated grades to calibrate how strict the rubrics are, track patterns by model version, prompt version and orchestration mode, and inspect the top suspects before changing the system. For a business stakeholder: check whether the generated case types match real operating risks, and whether the high-impact patterns map onto outcomes that matter. The point that survives is that the same pattern can be right in one setup and wrong in another: a fulfilment reroute is desirable in a supplier-substitution case and unnecessary complexity in a clean one.</p>
+
+<h3>What it does not do</h3>
+
+<p>The notebook treats each run as one trace and looks for repetition across <em>different</em> scenarios, not across repeats of the <em>same</em> one. It does not ask how much the discovered patterns change when the same 1,000 inputs are run again. The clustering is made reproducible by fixing the random seed in the code, and the page warns that counts and the selected top pattern can differ between the full run and a smoke-test subset. A fixed seed gives you the same answer twice. It does not tell you the answer is stable. With a stochastic agent behind the traces, that is a separate question, and it is the same one that single-run scores raise, one level up.</p>
+
+<h2 id="together">What the four have in common</h2>
+
+<p>Taken together, the four guides do three things that the eval literature of 2023 did not.</p>
+
+<ul>
+  <li><strong>They move the unit of analysis.</strong> From the answer (Anthropic's outcome and transcript), to the trace and its components (AWS), to the targeted behaviour (LangChain), to the population of traces (OpenAI).</li>
+  <li><strong>They move the source of examples</strong> from invented to observed: real failures, dogfooding, historical logs, and where those are unavailable, simulation clearly labelled as such.</li>
+  <li><strong>They give the evaluator a taxonomy,</strong> so that a score becomes a diagnosis: component metrics (AWS), categories and ratios (LangChain), case type, outcome, finding and pattern (OpenAI).</li>
+</ul>
+
+<p>Three things they share by omission. Apart from Anthropic's brief section on trials, each treats one run as the thing that happened and a score as a single number. None puts an interval on a number. None asks how stable its own taxonomy is when the agent behind it is stochastic.</p>
+
+<p>The next post turns to the grader. Several of these guides use or recommend model-based graders, and none reports testing one. Microsoft, Google, Hugging Face and Langfuse do, in four different ways, and the differences are where the instruction gets practical: <a href="/blog/agent-evals-who-grades-the-grader/">Part 3, Who grades the grader?</a></p>
+
+    </div>
+    <footer class="prose refs">
+      <h2 id="references">References</h2>
+      <ol><li>Anthropic (Jan 2026). Demystifying evals for AI agents. <a href="https://www.anthropic.com/research/demystifying-evals-for-ai-agents">www.anthropic.com/research/demystifying-evals-for-ai-agents</a></li><li>AWS (Feb 2026). Evaluating AI agents: real-world lessons from building agentic systems at Amazon. <a href="https://aws.amazon.com/blogs/machine-learning/evaluating-ai-agents-real-world-lessons-from-building-agentic-systems-at-amazon/">aws.amazon.com/blogs/machine-learning/evaluating-ai-agents-real-world-lessons-from-building-agentic-systems-at-amazon/</a></li><li>LangChain (Mar 2026). How we build evals for Deep Agents. <a href="https://www.langchain.com/blog/how-we-build-evals-for-deep-agents">www.langchain.com/blog/how-we-build-evals-for-deep-agents</a></li><li>OpenAI (May 2026). Macro evals for agentic systems. Cookbook. <a href="https://developers.openai.com/cookbook/examples/partners/macro_evals_for_agentic_systems/macro_evals_for_agentic_systems">developers.openai.com/cookbook/examples/partners/macro_evals_for_agentic_systems/macro_evals_for_agentic_systems</a></li><li>Rule of three (statistics). Wikipedia. <a href="https://en.wikipedia.org/wiki/Rule_of_three_(statistics)">en.wikipedia.org/wiki/Rule_of_three_(statistics)</a></li></ol>
+      <p class="label">Also published at <a href="https://srmalka.com/blog/agent-evals-from-outcomes-to-traces/">srmalka.com</a>, where this post first appeared.</p>
+      <p class="label"><a href="../">← All posts</a></p>
+    </footer>
+  </article>
+</main>
+
+<footer class="foot label">
+  <span>© 2026 Defending AI Agents</span>
+  <nav aria-label="Footer">
+    <a href="../../workshop/">Team workshops</a>
+    <a href="../../courses/">Online courses</a>
+    <a href="mailto:shimon@defendingaiagents.com">Contact</a>
+    <a href="../../.well-known/security.txt">Security</a>
+    <a href="../../he/" lang="he" hreflang="he">עברית</a>
+  </nav>
+</footer>
+<script src="../../assets/site.js?v=0141a844cb02" defer></script>
+</body>
+</html>

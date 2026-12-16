@@ -1,0 +1,114 @@
+<div class="series">
+  <span class="label">The series: agent evals, 2026</span>
+  <ol>
+    <li aria-current="page">The map: eight guides, one gap</li>
+    <li><a href="/blog/agent-evals-from-outcomes-to-traces/">From the vibe check to the trace</a></li>
+    <li><a href="/blog/agent-evals-who-grades-the-grader/">Who grades the grader?</a></li>
+    <li><a href="/blog/agent-evals-same-input-different-outcomes/">Same input, different outcomes</a></li>
+    <li><a href="/blog/agent-evals-what-survives-of-testing/">What survives of software testing</a></li>
+    <li><a href="/blog/agent-evals-that-matter/">Evals that matter: cost, holdouts and reproducibility</a></li>
+  </ol>
+</div>
+
+<p>Run a unit test five times and it passes five times. Run an agent on one task five times and you get a number. In the worked example in Hugging Face's guide, a set-up that passed 11 of 24 attempts passed 10 of 24 when the run was repeated. The guide reports the repeat without describing any change to the set-up. Neither number is wrong, and neither is the answer.</p>
+
+<p>Between January and November 2026, seven organisations published dated guides to evaluating AI agents (Anthropic, AWS, LangChain, OpenAI, Microsoft, Google and Hugging Face), and an eighth, Langfuse, has an undated reference page. This series reads all eight, one by one, and then four papers that answer the question the guides mostly skip. This first post is the map. It says what the guides cover, where they disagree, what they leave out, and why the thing they leave out is the thing a working engineer needs first.</p>
+
+<h2 id="method">How the sources were read</h2>
+
+<p>Every guide and paper was read in full, from the page or the arXiv text, except that two pages (Hugging Face and Langfuse) were first read through a smaller model, so for those the numbers were cross-checked and the wording is paraphrased, not quoted. Three limits apply and are worth stating once. The figures in several guides are images, and where a figure could not be read, the description here comes from its caption and the text around it. Two pages (Hugging Face and Langfuse) were read through a tool that passes them through a smaller model first, so their numbers are cross-checked and their wording is paraphrased, not quoted. And OpenAI's guide is a Cookbook notebook whose code outputs are not in the page text, so it contains almost no results.</p>
+
+<p>Where a sentence is a judgement rather than a report, it says so. Where a number is arithmetic, not data, it says that too. The series uses four labels throughout: <strong>reported</strong> (a source says it), <strong>computed</strong> (we calculated it from a formula or a short simulation, and the script is in the site's repository), <strong>illustrative</strong> (made up to show a shape) and <strong>judgement</strong>.</p>
+
+<h2 id="eight">Eight guides in under a year</h2>
+
+<!--fig:evals-timeline-->
+
+<p>They are not the same kind of document. One is a vocabulary and a roadmap, one is a framework description with no results, one is a notebook on synthetic data, and one is a single eval built end to end. Reading them side by side is only fair if you first say what each one is:</p>
+
+<table class="tbl plain">
+  <thead><tr><th>Guide</th><th>What it is, and what sticks</th></tr></thead>
+  <tbody>
+    <tr><td>Anthropic<br><span class="muted">9 Jan</span></td><td>The shared vocabulary (task, trial, grader, transcript, outcome) and a roadmap from step 0 to step 8. What sticks: a task that fails in every one of 100 attempts is probably a broken task, not an incapable agent.</td></tr>
+    <tr><td>AWS<br><span class="muted">18 Feb</span></td><td>A framework that takes traces in and produces metrics out, with a three-layer metric library and three case sketches from inside Amazon. What sticks: it reports no results at all, only the framework.</td></tr>
+    <tr><td>LangChain<br><span class="muted">26 Mar</span></td><td>How one team curates evals for its own agent harness. What sticks: every eval pushes the agent's behaviour in some direction, so more evals do not mean a better agent.</td></tr>
+    <tr><td>OpenAI<br><span class="muted">19 May (index listing)</span></td><td>A notebook that turns about a thousand traced runs of a simulated business into a few behaviour patterns, ranked by impact. What sticks: the unit of analysis is the population of traces, not the run.</td></tr>
+    <tr><td>Microsoft<br><span class="muted">15 Jul</span></td><td>How to write criteria and calibrate judges when measuring how well coding agents use your SDK. What sticks: two judge failures that each cost a week of bad data, both fixed by moving the job into code.</td></tr>
+    <tr><td>Google<br><span class="muted">15 Oct</span></td><td>A day-0-to-day-2 rollout: read 20 traces by hand, turn what you find into yes/no checks, then gate merges on them. What sticks: replace 1-to-5 scores with questions that have a yes or no answer.</td></tr>
+    <tr><td>Hugging Face<br><span class="muted">23 Nov</span></td><td>One eval built end to end on a physics-lab task, with the grader tested before any model ran on the adapted task. What sticks: a shortcut that a ratio-only grader would have scored as full marks.</td></tr>
+    <tr><td>Langfuse<br><span class="muted">undated</span></td><td>A reference for scoring traces along four dimensions (trajectory, tool use, task completion, multi-turn quality) that fail independently. What sticks: the trace, not the completion, is the unit of evaluation.</td></tr>
+  </tbody>
+</table>
+
+<p>A small correction to the picture that sparked this series: the infographic labels the Langfuse guide with three axes. The page has four. The AWS post's full title begins "Evaluating AI agents:". These are small things, but a series that asks for exactness in evals should have some of its own.</p>
+
+<h2 id="agree">What they agree on</h2>
+
+<p>Read in order, the guides converge on five ideas. None of them is controversial any more, which is itself a finding: in under a year the field went from "run three or four prompts and eyeball the output" (Google's description of the vibe check) to a shared craft.</p>
+
+<ol>
+  <li><strong>The unit of evaluation is the trace, not the answer.</strong> Langfuse says it in one sentence. AWS builds its whole framework on the complaint that scoring only the final outcome treats the agent as a black box that cannot tell you why it failed. Anthropic's "transcript", Hugging Face's "trace", Google's "execution trace" and OpenAI's "traced run" are the same object under four names.</li>
+  <li><strong>Start small, from real use.</strong> Anthropic says 20 to 50 tasks drawn from real failures are a strong start. Google says read about 20 traces before you write a rubric. Microsoft says three to five scenarios. LangChain treats every error its own team hits while using its agents as an opportunity to write an eval.</li>
+  <li><strong>Layer the graders.</strong> Code checks for anything decidable, a model-based judge for what code cannot decide, and humans to check the judge. Anthropic and Langfuse say this almost in these words. Google and Microsoft describe the same division of labour less directly.</li>
+  <li><strong>Read the traces yourself.</strong> Anthropic's conclusion closes its list with it. Google makes it the first task of the first day. Hugging Face's worked example finds its main result by reading, not by scoring: of 24 attempts, 19 declared the task finished in their first response.</li>
+  <li><strong>An eval has a life cycle.</strong> Capability evals start low and "graduate" into regression suites near 100% (Anthropic). A saturated benchmark is not a failure, and its solved tasks become regression checks (Hugging Face). A baseline must stay frozen while you tune, or you cannot tell whether the agent moved or the ruler did (Google).</li>
+</ol>
+
+<h2 id="disagree">Where they disagree</h2>
+
+<p>Only one disagreement is real, and it is instructive. Anthropic advises grading what the agent produced, not the path it took, because rigid checks on the sequence of tool calls punish valid variation. LangChain measures the path: steps, tool calls and latency against an "ideal trajectory". Langfuse scores trajectories with step budgets and required-step checks. Google asserts on traces.</p>
+
+<p>The two positions are less opposed than they look. In my reading, they answer different questions. Correctness is a property of the outcome, and a path check there turns a flexible agent into a script. Cost, latency and risk are properties of the path, and an outcome check cannot see them. The sensible rule is the one the guides, taken together, imply: grade the outcome for whether it worked and the path for what it cost.</p>
+
+<p>Smaller differences: Google prefers yes/no questions to 1-to-5 scores and Microsoft writes pass, fail and skip checks, while Anthropic lists rubric scoring among the options without ranking it. On how many times to run a task, Microsoft says at least five, Hugging Face runs three, and Anthropic says "trials" without a number. On where examples come from, OpenAI's are synthetic, Google starts with simulated users, and Langfuse starts with failing production traces. Nothing here is a contradiction. It is a field still choosing defaults.</p>
+
+<h2 id="missing">What they mostly did not cover</h2>
+
+<p>Now tabulate what each guide says about running the same task more than once. This is the question that separates a test suite from an eval, and the answer is lopsided.</p>
+
+<!--fig:evals-coverage-->
+
+<p>Three guides address it. Anthropic defines the trial, then <strong>pass@k</strong> (at least one of k attempts succeeds) and <strong>pass^k</strong> (all k succeed), with the example that a per-trial success rate of 75% gives pass^3 of 0.75<sup>3</sup>, about 42%. Microsoft asks for at least five runs per scenario and reads results as fractions: 5 of 5 against 1 of 5 needs no sophisticated statistics, and 3 of 5 against 2 of 5 is a split to run again. Hugging Face runs three rollouts per task and reports pass@3 of 7 out of 8 tasks next to pass^3 of 1 out of 8, with a clustered standard error of about 0.11.</p>
+
+<p>Microsoft's rule of thumb survives a check. Fisher's exact test (computed here, not reported by Microsoft) gives p = 0.048 (only just under 0.05) for 5 of 5 against 1 of 5, and p = 1.0 for 3 of 5 against 2 of 5. The guide's advice is better statistics than its title's "without a statistics degree" suggests.</p>
+
+<p>The other five guides do not discuss it. AWS, LangChain, OpenAI, Google and Langfuse each describe an evaluation in which a run is a single draw and a score is a single number. Google gets closest, with a rule that the build fails if any previously passing metric regresses. Without repeated runs, a rule like that fails builds by chance whenever the agent's own variation flips a metric, and the next post in the series shows by how much.</p>
+
+<p>Three further gaps run through the whole set.</p>
+
+<ul>
+  <li><strong>Where the variation comes from.</strong> No guide explains the mechanism. Microsoft names hidden variables (a model updated silently, a workspace path that leaks a hint) and Hugging Face cites an audit of Terminal-Bench in which changing only the harness moved accuracy by up to 29.9 points. Neither says why a model asked the same question twice gives different answers.</li>
+  <li><strong>How eval design maps onto software testing.</strong> Anthropic says maintaining evals should be "as routine as maintaining unit tests". Google lists unit tests and integration tests as two of four layers of checks. LangChain separates its SDK's unit tests from its capability evals because "any model passes those". Nobody walks the whole vocabulary across, and says which parts of unit, integration, regression and black-box testing survive for an agent, and where they collapse.</li>
+  <li><strong>Error bars on anything.</strong> Most of the numbers in the guides are illustrative, and the guides that report measurements mostly report one run. Hugging Face is the exception: it reports a clustered standard error (about 0.11) and cautions against generalising from eight tasks.</li>
+</ul>
+
+<h2 id="bridge">The bridge from what engineers already know</h2>
+
+<p>The reader this series is written for already knows how to test software. That reader holds one assumption so deeply that it is never written in a test plan: <em>same input, same output</em>. Every <code>assertEqual</code> relies on it. Mocks, fixtures, snapshots, retries on flake and the notion of a "failing build" all rest on it.</p>
+
+<p>Two pages are missing from the guides, and they are the pages that reader needs first.</p>
+
+<ol>
+  <li><strong>Why the assumption breaks, and where.</strong> It breaks at four stacked levels, from the arithmetic inside a GPU to the loop around the model. Part 4 takes them one at a time, with the two papers that measured them (Atil et al. on hosted APIs, and He and Thinking Machines on the inference stack) and a runnable demonstration of the lowest level.</li>
+  <li><strong>What survives of testing once it does.</strong> Unit tests of tools and parsers survive intact. Integration tests bend. Exact-match assertions on model output collapse into estimates. Part 5 maps each, with τ²-bench, the benchmark built around the pass^k idea, and Part 6 covers what a score is worth once you count the cost of getting it (the "AI Agents That Matter" paper).</li>
+</ol>
+
+<h2 id="line">The dividing line, in one picture</h2>
+
+<!--fig:dividing-line-->
+
+<p>A unit test makes a claim about one execution: this input gave that output. An agent eval makes a claim about a distribution of executions: from this input, the agent succeeds with some probability <em>p</em>. The first can be verified in one run. The second can only be estimated, and its estimate has an error bar that depends on how many runs you paid for.</p>
+
+<p>That is the whole difference, and most of the series is its consequences. A score of "3 of 5" is a point estimate of <em>p</em> with a 95% Wilson interval of roughly 23% to 88%. A pass on one run reads, correctly, as "passed this time, on this trajectory". Whether the trajectory was typical is a separate question, and an eval that never repeats a run cannot answer it.</p>
+
+<h2 id="order">How to read the rest</h2>
+
+<ul>
+  <li><strong><a href="/blog/agent-evals-from-outcomes-to-traces/">Part 2: From the vibe check to the trace.</a></strong> Anthropic, AWS, LangChain and OpenAI: what an eval is, what to measure inside an agent, where examples come from, and what to do with a thousand traces.</li>
+  <li><strong><a href="/blog/agent-evals-who-grades-the-grader/">Part 3: Who grades the grader?</a></strong> Microsoft, Google, Hugging Face and Langfuse: judges, boolean rubrics, calibration, gates, and the arithmetic of a pass threshold.</li>
+  <li><strong><a href="/blog/agent-evals-same-input-different-outcomes/">Part 4: Same input, different outcomes.</a></strong> The four levels of non-determinism, with a demonstration you can run.</li>
+  <li><strong><a href="/blog/agent-evals-what-survives-of-testing/">Part 5: What survives of software testing.</a></strong> Unit, integration, regression and black-box tests translated, pass@k against pass^k, and τ²-bench.</li>
+  <li><strong><a href="/blog/agent-evals-that-matter/">Part 6: Evals that matter.</a></strong> Cost, holdouts and leaderboards, and a one-page protocol for the whole series.</li>
+</ul>
+
+<p>Readers who know the guides can start at Part 4. Readers who want the numbers behind the claim "a score is a draw" can start at Part 3's section on gates and Part 5's on estimators. The course covers the same ground from the engineering side: the <a href="/learn/e03-agent-loop/09-long-horizons.html">long-horizons lesson</a> in the free preview introduces pass^k, and the retrieval study in <a href="/blog/the-agent-that-searched-once/">The agent that searched once</a> shows what a paired comparison can and cannot resolve with 30 questions.</p>
