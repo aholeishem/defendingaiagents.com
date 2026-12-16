@@ -611,6 +611,9 @@ input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; background: v
 .fig text { font: 500 12px var(--mono); fill: var(--fg-2); }
 .fig .h { font: 600 14px var(--sans); fill: var(--fg); }
 .fig .w { fill: var(--fg); }
+.fig .lk { fill: var(--link, var(--sig)); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.fig a:hover text { text-decoration: underline; }
+.fig a:focus-visible { outline: 2px solid var(--link, var(--sig)); outline-offset: 2px; }
 .fig .d { fill: var(--dim); }
 .fig .s { fill: var(--sig); }
 .fig .sm { font-size: 11px; }

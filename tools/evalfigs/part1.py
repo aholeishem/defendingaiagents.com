@@ -3,45 +3,52 @@ from __future__ import annotations
 
 from lib import Canvas
 
-# (date label, organisation, title as published, tags, discusses repeated runs?)
+# (date label, organisation, title as published, tags, discusses repeated runs?, source URL)
 GUIDES = [
-    ("9 JAN", "Anthropic", "Demystifying evals for AI agents", "eval structure · why build evals · zero-to-one roadmap", True),
-    ("18 FEB", "AWS", "Evaluating AI agents: real-world lessons from building agentic systems at Amazon", "tool selection · reasoning · memory retrieval", False),
-    ("26 MAR", "LangChain", "How we build evals for Deep Agents", "data curation · reading traces · targeted evals", False),
-    ("19 MAY", "OpenAI", "Macro evals for agentic systems", "traced runs · lower-level evals · behaviour patterns", False),
-    ("15 JUL", "Microsoft", "Building AX evals that actually work", "LLM judges · judge calibration · repeat runs", True),
-    ("15 OCT", "Google", "Evaluating AI agents: moving past the vibe check", "trace inspection · boolean rubrics · merge gates", False),
-    ("23 NOV", "Hugging Face", "How to build and maintain an agentic evaluation", "domain tasks · reliable scoring · open methods", True),
-    ("undated", "Langfuse", "AI agent evaluation (trajectory, tool use, task completion, multi-turn)", "four dimensions · offline and online · CI gate", False),
+    ("9 JAN", "Anthropic", "Demystifying evals for AI agents", "eval structure · why build evals · zero-to-one roadmap", True,
+     "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"),
+    ("18 FEB", "AWS", "Evaluating AI agents: real-world lessons from building agentic systems at Amazon", "tool selection · reasoning · memory retrieval", False,
+     "https://aws.amazon.com/blogs/machine-learning/evaluating-ai-agents-real-world-lessons-from-building-agentic-systems-at-amazon/"),
+    ("26 MAR", "LangChain", "How we build evals for Deep Agents", "data curation · reading traces · targeted evals", False,
+     "https://www.langchain.com/blog/how-we-build-evals-for-deep-agents"),
+    ("19 MAY", "OpenAI", "Macro evals for agentic systems", "traced runs · lower-level evals · behaviour patterns", False,
+     "https://developers.openai.com/cookbook/examples/partners/macro_evals_for_agentic_systems/macro_evals_for_agentic_systems"),
+    ("15 JUL", "Microsoft", "Building AX evals that actually work", "LLM judges · judge calibration · repeat runs", True,
+     "https://developer.microsoft.com/blog/building-ax-evals-that-actually-work/"),
+    ("15 JUL", "Langfuse", "AI agent evaluation: trajectory, tool calls, and task completion", "four dimensions · offline and online · CI gate · updated 9 Dec", False,
+     "https://langfuse.com/resources/engineering/ai-agent-evaluation"),
+    ("15 OCT", "Google", "Evaluating AI agents: moving past the vibe check", "trace inspection · boolean rubrics · merge gates", False,
+     "https://developers.googleblog.com/en/evaluating-ai-agents-moving-past-the-vibe-check/"),
+    ("23 NOV", "Hugging Face", "How to build and maintain an agentic evaluation", "domain tasks · reliable scoring · open methods", True,
+     "https://huggingface.co/blog/agentic-evals"),
 ]
 
 
 def fig_timeline():
     row = 58
     h = 70 + row * len(GUIDES)
-    c = Canvas("evals-timeline", 720, h, "A timeline of eight guides to evaluating AI agents published in 2026. Three of them (Anthropic, Microsoft, Hugging Face) discuss repeated runs of the same task; five do not.")
+    c = Canvas("evals-timeline", 720, h, "A timeline of eight guides to evaluating AI agents published in 2026, each title linking to its source. Three of them (Anthropic, Microsoft, Hugging Face) discuss repeated runs of the same task; five do not.")
     rx = 104
     c.line(rx, 38, rx, 38 + row * (len(GUIDES) - 1) + 4, "ax")
     c.text(20, 22, "2026", "h")
-    for i, (d, org, title, tags, rep) in enumerate(GUIDES):
+    for i, (d, org, title, tags, rep, url) in enumerate(GUIDES):
         y = 46 + i * row
         c.text(rx - 18, y + 4, d, "d sm", "e")
-        if org == "Langfuse":
-            c.circle(rx, y, 6, "bx")
-            c.add(f'<circle cx="{rx}" cy="{y}" r="6" class="bxd"/>')
-        elif rep:
+        if rep:
             c.circle(rx, y, 7, "sig")
         else:
             c.circle(rx, y, 6, "ink")
+        c.add(f'<a href="{url}">')
         c.text(rx + 24, y - 2, org, "h")
-        c.text(rx + 24, y + 15, title, "w sm")
+        c.text(rx + 24, y + 15, title, "lk sm")
+        c.add('</a>')
         c.text(rx + 24, y + 30, tags, "d sm")
     ly = 46 + len(GUIDES) * row - 8
     c.circle(rx, ly, 7, "sig")
     c.text(rx + 24, ly + 4, "discusses running the same task more than once", "s sm")
     c.circle(rx + 470, ly, 6, "ink")
     c.text(rx + 488, ly + 4, "does not", "d sm")
-    c.save("<b>Figure 1.</b> The eight guides in the order they appeared. Dates are those printed on the pages, except OpenAI's, which comes from the Cookbook's own index of its examples, and Langfuse's, which has none. Titles are shortened where the page's is longer. The orange dots mark the three guides that say anything about repeated runs.")
+    c.save("<b>Figure 1.</b> The eight guides in the order they appeared. Each title links to its source. Dates are those printed on the pages, except two. OpenAI's comes from the Cookbook's own index of its examples. Langfuse's is the date the article was <a href='https://github.com/langfuse/langfuse-docs/commit/7f4e2116d8ce1685ab0bf899d0556a5554565d20'>first added</a> to the company's public docs repository; its <a href='https://langfuse.com/resources/engineering'>index page</a> lists it as last updated on 9 December. The orange dots mark the three guides that say anything about repeated runs.")
 
 
 # marks: 2 = covered at length, 1 = mentioned, 0 = not covered
